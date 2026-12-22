@@ -99,6 +99,7 @@ experience:
     pi: Prof. Vinod A Prasad
     place: SIT, Singapore
     period: 2024 – Present
+    logo: assets/img/labs/bmi-systems.webp   # optional: add  logo:  to any lab below to show its logo
   - lab: Biomedical Signal Processing Lab
     pi: Dr Subha DP
     place: NIT Calicut, Kerala

@@ -2554,6 +2554,32 @@ main,
     font-weight: 700;
 }
 
+/* lab logos sit on a light tile so dark artwork reads in both themes */
+.xp-body.has-logo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.xp-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 72px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 14px -8px rgba(0, 0, 0, .35);
+}
+
+.xp-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
 .xp-item:hover .xp-body h4 {
     color: var(--accent-ink);
 }
@@ -2591,6 +2617,18 @@ main,
 
     .xp-pi + .xp-place::before {
         content: none;
+    }
+
+    .xp-body.has-logo {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .xp-logo {
+        order: 2;
+        width: 160px;
+        height: 76px;
     }
 }
 

@@ -302,9 +302,12 @@ function renderAbout(d, n, alt) {
           <li class="xp-item${now ? ' now' : ''}">
             <div class="xp-when">${esc(e.period)}</div>
             <div class="xp-node" aria-hidden="true"></div>
-            <div class="xp-body">
+            <div class="xp-body${e.logo ? ' has-logo' : ''}">
+              ${e.logo ? `<span class="xp-logo"><img src="${esc(e.logo)}" alt="${esc(e.lab)} logo" loading="lazy"></span>` : ''}
+              <div class="xp-text">
               <h4>${esc(e.lab)}${now ? '<span class="xp-current">Current</span>' : ''}</h4>
               <p>${e.pi ? `<span class="xp-pi">${esc(e.pi)}</span>` : ''}${e.place ? `<span class="xp-place">${esc(e.place)}</span>` : ''}</p>
+              </div>
             </div>
           </li>`;
         }).join('')}</ol>
