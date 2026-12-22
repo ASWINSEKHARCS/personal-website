@@ -209,11 +209,9 @@ function rotateFocus() {
 // Research experience grouped by institution (the part of "place" before the comma),
 // newest first, with each group's logos, name and overall years.
 function renderExperience(exp) {
-    const insts = new Set(exp.map(e => String(e.place || '').split(/\s*,\s*/)[0])).size;
     return `<div class="xp reveal">
         <div class="xp-head">
-          <h3 class="xp-title">Research experience</h3>
-          <span class="xp-count">${exp.length} positions · ${insts} institutions</span>
+          <h3 class="xp-title">Research Experience</h3>
         </div>
         <ol class="xp-line">${exp.map(e => {
             const cur = /present/i.test(e.period || '');
@@ -227,8 +225,9 @@ function renderExperience(exp) {
             <span class="xp-dot"></span>
             <div class="xp-main">
               <h4>${esc(e.lab)}${cur ? '<span class="xp-current">Current</span>' : ''}</h4>
-              <p class="xp-meta"><strong>${esc(inst)}</strong>${where.length ? `<span class="xp-sep">${esc(where.join(', '))}</span>` : ''}${e.pi ? `<span class="xp-sep xp-pi">PI ${esc(e.pi)}</span>` : ''}</p>
+              <p class="xp-meta"><strong>${esc(inst)}</strong>${where.length ? `<span class="xp-sep">${esc(where.join(', '))}</span>` : ''}</p>
             </div>
+            <p class="xp-pi">${e.pi ? `<span class="xp-pi-label">Principal Investigator</span><span class="xp-pi-name">${esc(e.pi)}</span>` : ''}</p>
             ${logos.length ? `<div class="xp-logos">${logos.map(l => `<img src="${esc(l)}" alt="" loading="lazy">`).join('')}</div>` : ''}
           </li>`;
         }).join('')}</ol>

@@ -104,34 +104,34 @@ experience:
       - assets/img/labs/kkh.webp
       - assets/img/labs/singhealth.webp
   - lab: Biomedical Signal Processing Lab
-    pi: Dr Subha DP
+    pi: Dr. Subha DP
     place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Jan 2024 – Mar 2024
   - lab: Computational Neuroscience Lab
-    pi: Dr Chinnakkaruppan Adaikkan
+    pi: Dr. Chinnakkaruppan Adaikkan
     place: Centre for Brain Research, IISc, India
     logo:
       - assets/img/labs/cbr.webp
       - assets/img/labs/iisc.webp
     period: May 2023 – Aug 2023
   - lab: Biomedical Signal Processing Lab
-    pi: Dr Subha DP
+    pi: Dr. Subha DP
     place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Jan 2023 – Apr 2023
   - lab: Mechatronics Lab
-    pi: Dr Sudheer AP
+    pi: Dr. Sudheer AP
     place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Dec 2022 – Apr 2023
   - lab: Electronics & Communication Lab
-    pi: Dr Sudhish N George
+    pi: Dr. Sudhish N George
     place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Sep 2022 – Dec 2022
   - lab: Embedded Systems Lab
-    pi: Dr Raghu C V
+    pi: Dr. Raghu C V
     place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: May 2022 – Aug 2022
@@ -150,7 +150,7 @@ projects:
     category: Clinical AI
     featured: true
     image: assets/img/depression.webp
-    pi: Dr Subha DP
+    pi: Dr. Subha DP
     institute: NIT Calicut & Govt. Medical College, Kozhikode
     period: May 2023 – Apr 2024
     summary: >-
@@ -158,7 +158,7 @@ projects:
       Depressive Disorder from EEG, packaged as a diagnostic tool for clinicians.
     highlights:
       - Built a precise, user-friendly diagnostic tool to aid neurologists and psychiatrists in the early detection of these conditions.
-      - Guided by Dr Subha DP, Biomedical Signal Processing Laboratory, Department of Electrical & Electronics Engineering, NIT Calicut.
+      - Guided by Dr. Subha DP, Biomedical Signal Processing Laboratory, Department of Electrical & Electronics Engineering, NIT Calicut.
       - In collaboration with the Psychiatry Department, Government Medical College, Kozhikode.
       - Published at IEEE INDISCON 2023 and granted Indian Patent No. 571912.
     tags: [Deep Learning, EEG, LSTM, Clinical Psychiatry]
@@ -169,7 +169,7 @@ projects:
     category: Neuroscience
     featured: true
     image: assets/img/alzheimers.webp
-    pi: Dr Subha DP
+    pi: Dr. Subha DP
     institute: NIT Calicut & SERB
     period: Jan – Mar 2024
     summary: >-
@@ -187,7 +187,7 @@ projects:
     subtitle: LFP / EEG analysis & non-invasive brain stimulation
     category: Neuroscience
     image: assets/img/software.webp
-    pi: Dr Chinnakkaruppan Adaikkan
+    pi: Dr. Chinnakkaruppan Adaikkan
     institute: Centre for Brain Research, IISc
     period: May – Aug 2023
     summary: >-
@@ -207,7 +207,7 @@ projects:
     category: BCI & Neurotech
     featured: true
     image: assets/img/bci.webp
-    pi: Dr Sudheer AP & Asst. Prof. Meby Mathew
+    pi: Dr. Sudheer AP & Asst. Prof. Meby Mathew
     institute: NIT Calicut
     period: Dec 2022 – Apr 2023
     summary: >-
@@ -225,7 +225,7 @@ projects:
     subtitle: EMG analysis for closed-loop rehabilitation
     category: BCI & Neurotech
     image: assets/img/eeg.webp
-    pi: Dr Sudheer AP & Shahid (PhD)
+    pi: Dr. Sudheer AP & Shahid (PhD)
     institute: NIT Calicut & Govt. Medical College, Kozhikode
     period: Ongoing
     summary: >-
@@ -233,7 +233,7 @@ projects:
       feedback system to support recovery.
     highlights:
       - Nonlinear features derived from EMG will drive a closed-loop system giving feedback to people recovering from stroke.
-      - Guided by Dr Sudheer AP and PhD scholar Shahid, Mechatronics Laboratory, NIT Calicut.
+      - Guided by Dr. Sudheer AP and PhD scholar Shahid, Mechatronics Laboratory, NIT Calicut.
       - In collaboration with Government Medical College, Kozhikode (ethics clearance in progress).
     tags: [EMG, Nonlinear Dynamics, Closed-Loop Systems, Rehabilitation]
 
@@ -242,7 +242,7 @@ projects:
     subtitle: Face recognition on embedded hardware
     category: Robotics & Embedded
     image: assets/img/nn.webp
-    pi: Dr Sudhish N George
+    pi: Dr. Sudhish N George
     institute: NIT Calicut
     period: Sep – Dec 2022
     summary: >-
@@ -259,7 +259,7 @@ projects:
     subtitle: IoT medical instrumentation
     category: Robotics & Embedded
     image: assets/img/eeg.webp
-    pi: Dr Raghu C V
+    pi: Dr. Raghu C V
     institute: NIT Calicut
     period: May – Aug 2022
     summary: >-

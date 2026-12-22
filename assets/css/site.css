@@ -2461,7 +2461,7 @@ main,
 .xp-item {
     position: relative;
     display: grid;
-    grid-template-columns: 158px 12px minmax(0, 1fr) auto;
+    grid-template-columns: 158px 12px minmax(0, 1fr) 230px 280px;
     column-gap: 18px;
     align-items: center;
     padding: 10px 12px;
@@ -2537,6 +2537,31 @@ main,
     margin: 0 7px;
 }
 
+.xp-pi {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+}
+
+.xp-pi:empty { border: 0; }
+
+.xp-pi-label {
+    font: 600 9.5px/1 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    opacity: .85;
+}
+
+.xp-pi-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    opacity: .9;
+}
+
 /* logos: one white strip per row, same height everywhere, right-aligned */
 .xp-logos {
     justify-self: end;
@@ -2575,6 +2600,21 @@ main,
     text-transform: uppercase;
 }
 
+@media (min-width: 761px) and (max-width: 1180px) {
+    .xp-item {
+        grid-template-columns: 12px minmax(0, 1fr) 200px 270px;
+        grid-template-areas: "dot period pi logos" "dot main pi logos";
+        column-gap: 16px;
+    }
+
+    .xp-item::before { left: calc(12px + 5px); }
+    .xp-dot { grid-area: dot; }
+    .xp-period { grid-area: period; text-align: left; }
+    .xp-main { grid-area: main; }
+    .xp-pi { grid-area: pi; }
+    .xp-logos { grid-area: logos; }
+}
+
 @media (max-width: 760px) {
     .xp-head {
         flex-direction: column;
@@ -2597,7 +2637,7 @@ main,
     .xp-logos { grid-area: logos; }
 
     .xp-item {
-        grid-template-areas: "dot period" "dot main" "dot logos";
+        grid-template-areas: "dot period" "dot main" "dot pi" "dot logos";
         grid-template-columns: 12px minmax(0, 1fr);
     }
 
@@ -2612,8 +2652,14 @@ main,
     .xp-logos img { height: 20px; max-width: 84px; }
     .xp-logos img + img { margin-left: 8px; padding-left: 8px; }
 
-    .xp-pi { display: block; }
-    .xp-pi::before { content: none; }
+    .xp-pi {
+        grid-area: pi;
+        gap: 2px;
+        margin-top: 8px;
+        padding-left: 0;
+        border-left: 0;
+    }
+
 }
 
 /* ---------- scene breaks: text-free windows onto the BCI animation ---------- */
