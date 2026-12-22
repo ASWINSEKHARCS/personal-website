@@ -497,7 +497,7 @@ function drawPublications() {
       </div>`).join('') + (browsing && items.length > LIMIT ? `
       <div class="pub-toggle">
         <button class="btn" data-pubs-toggle aria-expanded="${state.pubsAll ? 'true' : 'false'}">
-          ${state.pubsAll ? 'Show fewer' : `Show ${hidden} more publication${hidden > 1 ? 's' : ''}`}
+          ${state.pubsAll ? 'Show less' : 'Show more'}
           <span class="pub-toggle-arrow" aria-hidden="true">${I.arrow}</span>
         </button>
       </div>` : '');
