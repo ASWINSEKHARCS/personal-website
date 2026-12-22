@@ -623,15 +623,30 @@ function renderEducation(d, n, alt) {
     `);
 }
 
+function skillIcon(group = '') {
+    const g = group.toLowerCase();
+    const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+    if (/signal|ml|learning/.test(g)) return svg('<path d="M2 12h3l2-6 3 12 3-9 2 6 2-3h5"/>');
+    if (/program|system|code/.test(g)) return svg('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>');
+    if (/neuro|brain|eeg/.test(g)) return svg('<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>');
+    if (/design|simul|cad/.test(g)) return svg('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>');
+    if (/profess|lead|soft/.test(g)) return svg('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 21 19"/>');
+    return svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>');
+}
+
 function renderSkills(d, n, alt) {
     const s = list(d.skills);
     if (!s.length) return '';
     return section('skills', alt, `
       ${head(n, '', 'Technical Skills & Tools')}
-      <div class="skills reveal">${s.map(g => `
-        <div class="skill-row"><h3>${esc(g.group)}</h3>
-          <div class="chips">${list(g.items).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
-        </div>`).join('')}</div>
+      <div class="skill-grid${s.length % 3 === 2 ? ' last-two-wide' : s.length % 3 === 1 ? ' last-one-wide' : ''}">${s.map((g, i) => `
+        <article class="skill-card reveal" style="--d:${i * .05}s">
+          <header class="skill-head">
+            <span class="skill-ico" aria-hidden="true">${skillIcon(g.group)}</span>
+            <h3>${esc(g.group)}</h3>
+          </header>
+          <ul class="skill-tags">${list(g.items).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </article>`).join('')}</div>
     `);
 }
 
