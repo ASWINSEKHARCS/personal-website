@@ -2277,38 +2277,25 @@ main,
     margin-bottom: 10px;
 }
 
-/* dots sit before each area; ones landing at the start of a wrapped line are clipped */
+/* research focus: soft teal tags */
 .focus-line {
     list-style: none;
-    margin: 0 0 0 -22px;
+    margin: 0;
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    row-gap: 6px;
-    clip-path: inset(-4px -4px -4px 22px);
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 1.5;
-    color: var(--ink);
+    gap: 8px;
 }
 
 .focus-line li {
-    white-space: nowrap;
-}
-
-.focus-line li::before {
-    content: "·";
-    display: inline-block;
-    width: 22px;
-    text-align: center;
-    color: var(--accent);
-    font-weight: 700;
-}
-
-@media (max-width: 560px) {
-    .focus-line li {
-        white-space: normal;
-    }
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--accent-ink);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
 }
 
 /* ---------- adaptive sizing for the window it is opened in ----------
