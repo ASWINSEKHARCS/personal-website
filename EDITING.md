@@ -5,6 +5,35 @@ You never need to touch the HTML, CSS or JavaScript.
 
 ---
 
+## Easiest: the dashboard (forms, photo uploads, any device)
+
+Open **https://aswinsekharcs.github.io/personal-website/admin/** and sign in.
+
+**One-time setup: create your sign-in token**
+1. Go to https://github.com/settings/personal-access-tokens/new (fine-grained token).
+2. Name: `Website dashboard`. Expiration: up to 1 year.
+3. Repository access: **Only select repositories** → `personal-website`.
+4. Permissions → Repository permissions → **Contents: Read and write**.
+5. Click **Generate token** and copy it. Keep it private, like a password.
+
+**Signing in:** on the dashboard click **Sign In Using Access Token** and paste the token.
+The browser remembers it until you sign out (avatar menu → Sign Out).
+
+**Editing:** open *Website → Website content*, expand a section, change text,
+add/remove/reorder items, upload photos or a new CV, then click **Save**.
+Each save is a commit to GitHub; the live site updates in about 1 minute.
+
+Notes
+- Saving rewrites `content.yml` neatly, so the `#` help comments inside it are removed.
+  That is expected; this guide keeps the explanations.
+- Publications still refresh from Google Scholar; add missing ones under
+  *Publications → Manual entries*.
+- On your own computer you can also open http://localhost:8000/admin/ in Chrome/Edge and
+  choose **Work with Local Repository** (select this folder). That edits the local files
+  only, which is handy for previewing before anything goes live.
+- Anyone can see the dashboard's sign-in page, but only someone with your token can change
+  the site. If a token leaks, delete it at https://github.com/settings/tokens.
+
 ## Option A: Edit on GitHub (any device, nothing to install)
 
 1. Open https://github.com/ASWINSEKHARCS/personal-website/blob/main/content.yml

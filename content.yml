@@ -106,7 +106,8 @@ experience:
   - lab: Biomedical Signal Processing Lab
     pi: Dr. Subha DP
     place: National Institute of Technology Calicut, India
-    logo: assets/img/labs/nit-calicut.webp
+    logo:
+      - assets/img/labs/nit-calicut.webp
     period: Jan 2024 – Mar 2024
   - lab: Computational Neuroscience Lab
     pi: Dr. Chinnakkaruppan Adaikkan
@@ -118,22 +119,26 @@ experience:
   - lab: Biomedical Signal Processing Lab
     pi: Dr. Subha DP
     place: National Institute of Technology Calicut, India
-    logo: assets/img/labs/nit-calicut.webp
+    logo:
+      - assets/img/labs/nit-calicut.webp
     period: Jan 2023 – Apr 2023
   - lab: Mechatronics Lab
     pi: Dr. Sudheer AP
     place: National Institute of Technology Calicut, India
-    logo: assets/img/labs/nit-calicut.webp
+    logo:
+      - assets/img/labs/nit-calicut.webp
     period: Dec 2022 – Apr 2023
   - lab: Electronics & Communication Lab
     pi: Dr. Sudhish N George
     place: National Institute of Technology Calicut, India
-    logo: assets/img/labs/nit-calicut.webp
+    logo:
+      - assets/img/labs/nit-calicut.webp
     period: Sep 2022 – Dec 2022
   - lab: Embedded Systems Lab
     pi: Dr. Raghu C V
     place: National Institute of Technology Calicut, India
-    logo: assets/img/labs/nit-calicut.webp
+    logo:
+      - assets/img/labs/nit-calicut.webp
     period: May 2022 – Aug 2022
 
 # ---------------------------------------------------------------------

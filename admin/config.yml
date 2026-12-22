@@ -1,0 +1,310 @@
+# Dashboard (Sveltia CMS) configuration: every form field maps to a key in content.yml.
+# Saving in the dashboard commits content.yml (and any uploaded files) to GitHub `main`;
+# GitHub Pages then republishes the site in about a minute.
+
+backend:
+  name: github
+  repo: ASWINSEKHARCS/personal-website
+  branch: main
+  commit_messages:
+    update: "Dashboard: update {{slug}}"
+    uploadMedia: "Dashboard: upload {{path}}"
+    deleteMedia: "Dashboard: delete {{path}}"
+
+site_url: https://aswinsekharcs.github.io/personal-website/
+display_url: https://aswinsekharcs.github.io/personal-website/
+logo:
+  src: ../assets/img/logo-as.svg
+
+# Uploaded files (photos, logos, CV) go here unless a field says otherwise.
+# Paths are stored relative (no leading slash) so they work under /personal-website/.
+media_folder: assets/img/uploads
+public_folder: assets/img/uploads
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: site
+    label: Website
+    editor:
+      preview: false
+    files:
+      - name: content
+        label: Website content
+        file: content.yml
+        fields:
+          # ------------------------------------------------------------- profile
+          - label: Profile
+            name: profile
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Full name, name: name, widget: string }
+              - { label: Short name (browser tab & footer), name: short_name, widget: string }
+              - { label: Role, name: role, widget: string }
+              - label: Research focus (rotates on the first screen)
+                name: hero_focus
+                widget: list
+                field: { label: Area, name: area, widget: string }
+              - { label: Photo, name: photo, widget: image }
+              - { label: Location, name: location, widget: string }
+              - { label: Show "open to collaboration" badge, name: available, widget: boolean, required: false }
+              - { label: Badge text, name: available_text, widget: string, required: false }
+              - { label: Tagline, name: tagline, widget: text, required: false }
+              - { label: Bio (About paragraph), name: bio, widget: text }
+              - label: Interests
+                name: interests
+                widget: list
+                required: false
+                field: { label: Interest, name: interest, widget: string }
+              - label: Links (leave empty to hide)
+                name: links
+                widget: object
+                fields:
+                  - { label: Email, name: email, widget: string, required: false }
+                  - { label: Google Scholar URL, name: scholar, widget: string, required: false }
+                  - { label: LinkedIn URL, name: linkedin, widget: string, required: false }
+                  - { label: GitHub URL, name: github, widget: string, required: false }
+                  - { label: ORCID URL, name: orcid, widget: string, required: false }
+                  - { label: ResearchGate URL, name: researchgate, widget: string, required: false }
+                  - label: CV (PDF)
+                    name: cv
+                    widget: file
+                    required: false
+                    media_folder: /assets/docs
+                    public_folder: assets/docs
+
+          # --------------------------------------------------------------- stats
+          - label: Headline numbers (About)
+            name: stats
+            widget: list
+            collapsed: true
+            summary: "{{label}}: {{value}}{{auto}}"
+            fields:
+              - { label: Label, name: label, widget: string }
+              - { label: Value (type a number), name: value, widget: string, required: false }
+              - label: Or count automatically
+                name: auto
+                widget: select
+                required: false
+                options: [publications, projects, awards, software, talks, open_source]
+
+          # ----------------------------------------------------------- positions
+          - label: Current appointments
+            name: positions
+            widget: list
+            collapsed: true
+            summary: "{{title}} · {{org}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Organisation, name: org, widget: string }
+              - { label: Period, name: period, widget: string, hint: "e.g. Jun 2024 – Present" }
+              - { label: Detail, name: detail, widget: string, required: false }
+              - label: People
+                name: people
+                widget: list
+                required: false
+                summary: "{{label}}: {{name}}"
+                fields:
+                  - { label: Label, name: label, widget: string, hint: "e.g. Supervisor" }
+                  - { label: Name, name: name, widget: string }
+                  - { label: Link, name: url, widget: string, required: false }
+
+          # ---------------------------------------------------------- experience
+          - label: Research experience (newest first)
+            name: experience
+            widget: list
+            collapsed: true
+            summary: "{{period}} · {{lab}}"
+            fields:
+              - { label: Lab, name: lab, widget: string }
+              - { label: Principal investigator, name: pi, widget: string, required: false }
+              - { label: Place, name: place, widget: string, hint: "Institution, Country" }
+              - { label: Period, name: period, widget: string, hint: "e.g. Jan 2024 – Mar 2024" }
+              - label: Logos
+                name: logo
+                widget: list
+                required: false
+                field: { label: Logo, name: logo, widget: image, media_folder: /assets/img/labs, public_folder: assets/img/labs }
+
+          # ------------------------------------------------------------ projects
+          - label: Research projects (section hidden in Site settings)
+            name: projects
+            widget: list
+            collapsed: true
+            summary: "{{title}}"
+            fields:
+              - { label: "ID (short, no spaces)", name: id, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Subtitle, name: subtitle, widget: string, required: false }
+              - { label: Category, name: category, widget: string }
+              - { label: Featured, name: featured, widget: boolean, required: false }
+              - { label: Image, name: image, widget: image, required: false }
+              - { label: PI, name: pi, widget: string, required: false }
+              - { label: Institute, name: institute, widget: string, required: false }
+              - { label: Period, name: period, widget: string, required: false }
+              - { label: Summary, name: summary, widget: text }
+              - label: Highlights
+                name: highlights
+                widget: list
+                required: false
+                field: { label: Highlight, name: highlight, widget: text }
+              - label: Tags
+                name: tags
+                widget: list
+                required: false
+                field: { label: Tag, name: tag, widget: string }
+
+          # -------------------------------------------------------- publications
+          - label: Publications
+            name: publications
+            widget: object
+            collapsed: true
+            hint: "The list itself refreshes from Google Scholar. Add anything Scholar is missing under Manual entries."
+            fields:
+              - { label: Google Scholar URL, name: scholar_url, widget: string }
+              - label: Your name as it appears in author lists (shown in bold)
+                name: highlight_names
+                widget: list
+                field: { label: Name, name: name, widget: string }
+              - label: Manual entries
+                name: manual
+                widget: list
+                required: false
+                summary: "{{year}} · {{title}}"
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Authors, name: authors, widget: string }
+                  - { label: Venue, name: venue, widget: string }
+                  - { label: Year, name: year, widget: number, value_type: int }
+                  - { label: Type, name: type, widget: select, options: [Journal Article, Conference Paper, Patent, Preprint] }
+                  - { label: Link, name: link, widget: string, required: false }
+
+          # ------------------------------------------------------------ software
+          - label: Research software
+            name: software
+            widget: list
+            collapsed: true
+            summary: "{{name}}"
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Kind, name: kind, widget: string }
+              - { label: Description, name: description, widget: text }
+              - { label: Organisation, name: org, widget: string, required: false }
+              - { label: Badge, name: badge, widget: string, required: false }
+              - { label: Link, name: link, widget: string, required: false }
+
+          - label: Open-source contributions
+            name: open_source
+            widget: list
+            collapsed: true
+            summary: "{{year}} · {{name}}"
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Description, name: description, widget: string }
+              - { label: Platform, name: platform, widget: string }
+              - { label: Year, name: year, widget: number, value_type: int }
+              - { label: Link, name: link, widget: string }
+
+          # -------------------------------------------------------------- awards
+          - label: Honours & awards (newest first)
+            name: awards
+            widget: list
+            collapsed: true
+            summary: "{{date}} · {{title}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Organisation, name: org, widget: string }
+              - { label: Date, name: date, widget: string, hint: "e.g. Apr 2024" }
+              - { label: Kind, name: kind, widget: string, hint: "e.g. Fellowship, Research, Competition, Scholarship" }
+              - { label: Highlighted number, name: metric, widget: string, required: false, hint: "e.g. 20 selected of 4,650" }
+              - { label: Note, name: note, widget: text, required: false }
+
+          # --------------------------------------------------- talks & leadership
+          - label: Talks & teaching (newest first)
+            name: talks
+            widget: list
+            collapsed: true
+            summary: "{{date}} · {{title}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Venue, name: venue, widget: string }
+              - { label: Date, name: date, widget: string }
+              - { label: Kind, name: kind, widget: string, hint: "e.g. Guest Speaker, Workshop Lecturer" }
+
+          - label: Leadership & service (newest first)
+            name: leadership
+            widget: list
+            collapsed: true
+            summary: "{{period}} · {{role}}"
+            fields:
+              - { label: Role, name: role, widget: string }
+              - { label: Organisation, name: org, widget: string }
+              - { label: Period, name: period, widget: string }
+
+          - label: Photos (Moments filmstrip)
+            name: gallery
+            widget: list
+            collapsed: true
+            summary: "{{caption}}"
+            fields:
+              - { label: Photo, name: image, widget: image, media_folder: /assets/img/gallery, public_folder: assets/img/gallery }
+              - { label: Caption (used as alt text), name: caption, widget: string, required: false }
+
+          # ----------------------------------------------------------- education
+          - label: Education (newest first)
+            name: education
+            widget: list
+            collapsed: true
+            summary: "{{period}} · {{degree}}"
+            fields:
+              - { label: Degree, name: degree, widget: string }
+              - { label: School, name: school, widget: string }
+              - { label: Place, name: place, widget: string, required: false }
+              - { label: Period, name: period, widget: string }
+              - { label: Detail (grade etc.), name: detail, widget: string, required: false }
+              - { label: Logo, name: logo, widget: image, required: false, media_folder: /assets/img/labs, public_folder: assets/img/labs }
+
+          # -------------------------------------------------------------- skills
+          - label: Skills
+            name: skills
+            widget: list
+            collapsed: true
+            summary: "{{group}}"
+            fields:
+              - { label: Group, name: group, widget: string }
+              - label: Items
+                name: items
+                widget: list
+                field: { label: Item, name: item, widget: string }
+
+          # ------------------------------------------------------------- contact
+          - label: Connect section
+            name: contact
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Text, name: text, widget: text }
+
+          # ------------------------------------------------------- site settings
+          - label: Site settings
+            name: site
+            widget: object
+            collapsed: true
+            fields:
+              - label: Sections shown
+                name: sections
+                widget: object
+                fields:
+                  - { label: About, name: about, widget: boolean }
+                  - { label: Research projects, name: research, widget: boolean }
+                  - { label: Publications, name: publications, widget: boolean }
+                  - { label: Software, name: software, widget: boolean }
+                  - { label: Awards, name: awards, widget: boolean }
+                  - { label: Talks, name: talks, widget: boolean }
+                  - { label: Education, name: education, widget: boolean }
+                  - { label: Skills, name: skills, widget: boolean }
+                  - { label: Contact, name: contact, widget: boolean }
+              - { label: Default theme, name: default_theme, widget: select, options: [auto, light, dark] }
