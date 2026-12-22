@@ -655,7 +655,6 @@ function renderContact(d, n, alt) {
     return section('contact', alt, `
       <div class="card contact-card reveal">
         <div>
-          <div class="section-kicker">${String(n).padStart(2, '0')} / Contact</div>
           <h2>${esc(c.heading || 'Get in touch')}</h2>
           <p>${md(c.text)}</p>
         </div>
