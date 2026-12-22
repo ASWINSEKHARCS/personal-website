@@ -582,30 +582,71 @@ main,
     margin-bottom: 10px;
 }
 
-/* all areas share one grid cell, so the line never jumps in height */
-.hf-rotator {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-}
-
-.hf-rotator li {
-    grid-area: 1 / 1;
-    align-self: start;
+.hf-stage {
     font-family: var(--serif);
     font-size: clamp(22px, 2.2vw, 30px);
     line-height: 1.2;
     letter-spacing: -.01em;
     color: var(--ink);
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
 
-.hf-rotator li.on {
+.hf-word {
+    display: inline-block;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+}
+
+/* separators sit before each area; the ones that land at the start of a
+   wrapped line are tucked outside the clip, so lines never begin or end with a dot */
+.hf-row {
+    list-style: none;
+    margin: 0 0 0 -24px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    clip-path: inset(-4px -4px -4px 24px);
+    font-size: clamp(14px, 1.1vw, 15.5px);
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.hf-row li {
+    white-space: nowrap;
+}
+
+.hf-row li::before {
+    content: "·";
+    display: inline-block;
+    width: 24px;
+    text-align: center;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* while animating, areas stay invisible until they land in the row */
+.hero-focus.animating .hf-row li {
+    color: transparent;
+}
+
+.hero-focus.animating .hf-row li::before {
+    opacity: 0;
+}
+
+.hero-focus.animating .hf-row li.in {
+    color: inherit;
+    transition: color .25s;
+}
+
+.hero-focus.animating .hf-row li.in::before {
     opacity: 1;
-    transform: none;
+    transition: opacity .25s;
+}
+
+@media (max-width: 760px) {
+    .hf-row li {
+        white-space: normal;
+    }
 }
 
 .hero-actions {
@@ -758,10 +799,6 @@ main,
     .hero-cue .mouse::after,
     .status-dot {
         animation: none;
-    }
-
-    .hf-rotator li {
-        transform: none;
     }
 }
 

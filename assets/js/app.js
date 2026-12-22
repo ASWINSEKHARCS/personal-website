@@ -122,7 +122,7 @@ function list(x) { return Array.isArray(x) ? x : []; }
 function head(n, kicker, title, sub = '', extra = '') {
     return `<div class="section-head reveal">
         <div>
-            <div class="section-kicker">${String(n).padStart(2, '0')} / ${esc(kicker)}</div>
+            ${kicker ? `<div class="section-kicker">${String(n).padStart(2, '0')} / ${esc(kicker)}</div>` : ''}
             <h2>${esc(title)}</h2>
         </div>
         ${sub ? `<p class="section-sub">${md(sub)}</p>` : ''}${extra}
@@ -169,9 +169,9 @@ function renderHero(d) {
           <h1>${esc(p.name).replace(/ (?=\S{1,2}(\s|$))/g, '\u00a0')}</h1>
           <p class="hero-role">${esc(p.role)}</p>
           ${focus.length ? `<div class="hero-focus">
-            <div class="hf-label">Working on</div>
-            <ul class="hf-rotator" aria-label="Research focus">${focus.map((f, i) =>
-                `<li${i === 0 ? ' class="on"' : ''}>${esc(f)}</li>`).join('')}</ul>
+            <div class="hf-label">Research focus</div>
+            <div class="hf-stage" aria-hidden="true"></div>
+            <ul class="hf-row">${focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
           </div>` : ''}
           <div class="hero-actions">
             <a class="btn btn-primary" href="#research">View research ${I.arrow}</a>
@@ -189,17 +189,56 @@ function renderHero(d) {
     </section>`;
 }
 
-// Hero "Working on" line: shows one research area at a time, fading to the next.
+// Hero research focus: each area appears large, then glides down into its
+// place in the row underneath. Runs once; the finished row stays.
 function rotateFocus() {
-    const items = [...document.querySelectorAll('.hf-rotator li')];
-    if (items.length < 2) return;
-    let i = 0;
-    setInterval(() => {
-        if (document.hidden) return;
-        items[i].classList.remove('on');
-        i = (i + 1) % items.length;
-        items[i].classList.add('on');
-    }, 2600);
+    const box = document.querySelector('.hero-focus');
+    if (!box) return;
+    const stage = box.querySelector('.hf-stage');
+    const items = [...box.querySelectorAll('.hf-row li')];
+    if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !stage.animate) return;
+
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    // reserve room for the longest area so nothing below jumps
+    stage.style.minHeight = Math.max(...items.map(li => {
+        stage.textContent = li.textContent;
+        return stage.offsetHeight;
+    })) + 14 + 'px';
+    stage.textContent = '';
+    box.classList.add('animating');
+
+    (async () => {
+        await wait(500);
+        for (const li of items) {
+            const word = document.createElement('span');
+            word.className = 'hf-word';
+            word.textContent = li.textContent;
+            stage.replaceChildren(word);
+            await word.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+                { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }).finished;
+            await wait(850);
+            const range = document.createRange();
+            range.selectNodeContents(li);                      // the text only, not the separator
+            const from = word.getBoundingClientRect(), to = range.getClientRects()[0] || li.getBoundingClientRect();
+            const fs = el => parseFloat(getComputedStyle(el).fontSize);
+            const k = fs(li) / fs(word);
+            const dy = to.top + (to.height - from.height * k) / 2 - from.top;
+            await word.animate([
+                { transform: 'none', opacity: 1 },
+                { transform: `translate(${to.left - from.left}px, ${dy}px) scale(${k})`, opacity: .9 },
+            ], { duration: 650, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished;
+            li.classList.add('in');
+            word.remove();
+        }
+        // all areas are in place: close the large slot
+        stage.animate([{ height: stage.offsetHeight + 'px' }, { height: '0px' }],
+            { duration: 500, easing: 'cubic-bezier(.65,0,.35,1)' });
+        stage.style.minHeight = '0px';
+        stage.style.height = '0px';
+        await wait(500);
+        box.classList.remove('animating');
+        box.classList.add('done');
+    })();
 }
 
 function autoStat(kind, d) {
@@ -245,7 +284,7 @@ function renderAbout(d, n, alt) {
 
     const exp = list(d.experience);
     return section('about', alt, `
-      ${head(n, 'About', 'Research at the interface of brain and machine')}
+      ${head(n, '', 'About')}
       <div class="about-grid">
         <figure class="profile-card reveal">
           <div class="profile-photo">${p.photo ? `<img src="${esc(p.photo)}" alt="Portrait of ${esc(p.name)}" loading="lazy">` : ''}</div>
