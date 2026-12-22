@@ -1771,15 +1771,46 @@ main,
 .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: clamp(32px, 5vw, 64px);
+    gap: clamp(18px, 2.4vw, 28px);
+}
+
+/* frosted panels so the lists read clearly over the backdrop animation */
+.tl-panel {
+    align-self: start;
+    padding: clamp(20px, 2.6vw, 30px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
 }
 
 .two-col h3.col-h {
-    font: 600 13px var(--mono);
-    letter-spacing: .05em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 600 12px var(--mono);
+    letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
+    color: var(--accent-ink);
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.two-col h3.col-h::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.tl-panel .list-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
 }
 
 .list-item {

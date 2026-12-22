@@ -563,13 +563,13 @@ function renderTalks(d, n, alt) {
     return section('talks', alt, `
       ${head(n, '', 'Teaching, Talks & Leadership')}
       <div class="two-col">
-        ${t.length ? `<div class="reveal"><h3 class="col-h">Talks & teaching</h3>${t.map(x => `
+        ${t.length ? `<div class="tl-panel reveal"><h3 class="col-h">Talks & Teaching</h3>${t.map(x => `
           <div class="list-item">
             <h4>${esc(x.title)}</h4><span class="period">${esc(x.date)}</span>
             <p>${esc(x.venue)}</p>
             ${x.kind ? `<span class="tag">${esc(x.kind)}</span>` : ''}
           </div>`).join('')}</div>` : ''}
-        ${l.length ? `<div class="reveal" style="--d:.08s"><h3 class="col-h">Leadership & service</h3>${l.map(x => `
+        ${l.length ? `<div class="tl-panel reveal" style="--d:.08s"><h3 class="col-h">Leadership & Service</h3>${l.map(x => `
           <div class="list-item">
             <h4>${esc(x.role)}</h4><span class="period">${esc(x.period)}</span>
             <p>${esc(x.org)}</p>
