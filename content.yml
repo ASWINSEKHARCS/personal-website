@@ -31,7 +31,7 @@ profile:
     Building brain–computer interfaces and EEG-based diagnostics that turn
     neural signals into clinically meaningful tools.
   bio: >-
-    I am a direct PhD student at the Singapore Institute of Technology and a
+    I am an Industrial Doctorate student at the Singapore Institute of Technology and a
     Research Officer in the Department of Paediatric Neurology at KK Women's and
     Children's Hospital. My work sits where neuroscience, biomedical signal
     processing and machine learning meet — from EEG biomarkers of Alzheimer's
@@ -75,7 +75,7 @@ stats:
 #  CURRENT POSITIONS (shown at the top of "About")
 # ---------------------------------------------------------------------
 positions:
-  - title: Direct PhD Student
+  - title: Industrial Doctorate Student
     org: Singapore Institute of Technology (SIT)
     period: 2024 – Present
     detail: Brain–Computer Interface domain
