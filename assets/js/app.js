@@ -291,13 +291,24 @@ function renderAbout(d, n, alt) {
           </div>` : ''}
         </div>
       </div>
-      ${exp.length ? `<h3 class="sub-h reveal">Research experience</h3>
-      <div class="timeline reveal">${exp.map(e => `
-        <div class="tl-item">
-          <span class="period">${esc(e.period)}</span>
-          <h4>${esc(e.lab)}</h4>
-          <p>${esc(e.pi)}${e.pi && e.place ? ' · ' : ''}${esc(e.place)}</p>
-        </div>`).join('')}</div>` : ''}
+      ${exp.length ? `<div class="xp reveal">
+        <div class="xp-head">
+          <h3 class="xp-title">Research experience</h3>
+          <span class="xp-count">${new Set(exp.map(e => `${e.lab}|${e.place}`)).size} labs</span>
+        </div>
+        <ol class="xp-list">${exp.map(e => {
+            const now = /present/i.test(e.period || '');
+            return `
+          <li class="xp-item${now ? ' now' : ''}">
+            <div class="xp-when">${esc(e.period)}</div>
+            <div class="xp-node" aria-hidden="true"></div>
+            <div class="xp-body">
+              <h4>${esc(e.lab)}${now ? '<span class="xp-current">Current</span>' : ''}</h4>
+              <p>${e.pi ? `<span class="xp-pi">${esc(e.pi)}</span>` : ''}${e.place ? `<span class="xp-place">${esc(e.place)}</span>` : ''}</p>
+            </div>
+          </li>`;
+        }).join('')}</ol>
+      </div>` : ''}
     `);
 }
 
