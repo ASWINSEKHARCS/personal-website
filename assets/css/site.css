@@ -2177,9 +2177,9 @@ main,
 .card,
 .stat,
 .profile-card {
-    background: color-mix(in srgb, var(--surface) 70%, transparent);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
 }
 
 /* ---------- About: portrait blends into its card ---------- */

@@ -92,8 +92,11 @@ export function startBackdrop({ canvas, hero, anchors }) {
         const hr = hero.getBoundingClientRect();
         heroOut = clamp(-hr.top / (hr.height * .7));
         const base = 1;
-        const behind = C === DARK ? .4 : .32;
+        const behind = C === DARK ? .68 : .55;
         canvas.style.opacity = lerp(base, behind, heroOut).toFixed(3);
+        // depth of field: sharp in the hero, softly blurred behind the content sections
+        const blur = heroOut * 1.6;
+        canvas.style.filter = blur > .05 ? `blur(${blur.toFixed(2)}px)` : '';
     }
     addEventListener('scroll', readScroll, { passive: true });
     addEventListener('resize', resize);
