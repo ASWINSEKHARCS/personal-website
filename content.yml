@@ -103,26 +103,33 @@ experience:
   - lab: Biomedical Signal Processing Lab
     pi: Dr Subha DP
     place: NIT Calicut, Kerala
+    logo: assets/img/labs/nit-calicut.webp
     period: Jan – Mar 2024
   - lab: Computational Neuroscience Lab
     pi: Dr Chinnakkaruppan Adaikkan
     place: Centre for Brain Research, IISc
+    logo:                               # add the CBR logo file here when available, e.g. assets/img/labs/cbr.png
+      - assets/img/labs/iisc.webp
     period: May – Aug 2023
   - lab: Biomedical Signal Processing Lab
     pi: Dr Subha DP
     place: NIT Calicut, Kerala
+    logo: assets/img/labs/nit-calicut.webp
     period: Jan – Apr 2023
   - lab: Mechatronics Lab
     pi: Dr Sudheer AP
     place: NIT Calicut, Kerala
+    logo: assets/img/labs/nit-calicut.webp
     period: Dec 2022 – Apr 2023
   - lab: Electronics & Communication Lab
     pi: Dr Sudhish N George
     place: NIT Calicut, Kerala
+    logo: assets/img/labs/nit-calicut.webp
     period: Sep – Dec 2022
   - lab: Embedded Systems Lab
     pi: Dr Raghu C V
     place: NIT Calicut, Kerala
+    logo: assets/img/labs/nit-calicut.webp
     period: May – Aug 2022
 
 # ---------------------------------------------------------------------

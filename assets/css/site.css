@@ -2452,76 +2452,158 @@ main,
     color: var(--muted);
 }
 
-.xp-list {
+.xp-line {
     list-style: none;
-    margin: 0;
+    margin: 6px 0 0;
     padding: 0;
 }
 
 .xp-item {
-    --rail: 20px;
+    --node: 64px;
     position: relative;
     display: grid;
-    grid-template-columns: 150px var(--rail) minmax(0, 1fr);
-    gap: 0 18px;
-    padding: 14px 0;
+    grid-template-columns: 150px var(--node) minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: start;
 }
 
-.xp-item + .xp-item {
-    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-}
-
-/* the rail: a vertical line through the node column */
+/* the rail: one segment per item, joined into a continuous line */
 .xp-item::before {
     content: "";
     position: absolute;
+    left: calc(150px + 22px + var(--node) / 2 - 1px);
     top: 0;
     bottom: 0;
-    left: calc(150px + 18px + var(--rail) / 2 - 1px);
     width: 2px;
-    background: color-mix(in srgb, var(--accent) 25%, var(--line));
+    background: color-mix(in srgb, var(--accent) 30%, var(--line));
 }
 
-.xp-item:first-child::before {
-    top: 22px;
-}
+.xp-item:first-child::before { top: calc(var(--node) / 2 + 14px); }
+.xp-item:last-child::before { bottom: auto; height: calc(var(--node) / 2 + 14px); }
 
-.xp-item:last-child::before {
-    bottom: calc(100% - 22px);
-}
-
-.xp-when {
-    padding-top: 3px;
-    font: 500 12.5px/1.4 var(--mono);
-    color: var(--muted);
+.xp-date {
+    padding-top: 16px;
     text-align: right;
 }
+
+.xp-year {
+    display: block;
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+.xp-period {
+    display: block;
+    font: 500 12px/1.4 var(--mono);
+    color: var(--muted);
+}
+
+.xp-period-m { display: none; }
 
 .xp-node {
     position: relative;
     z-index: 1;
-    justify-self: center;
-    margin-top: 6px;
-    width: 12px;
-    height: 12px;
+    width: var(--node);
+    height: var(--node);
+    margin-top: 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: #fff;
+    border: 2px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    box-shadow: 0 0 0 5px var(--surface), 0 8px 18px -10px rgba(0, 0, 0, .5);
+    overflow: hidden;
+}
+
+.xp-node img {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+}
+
+.xp-node.plain {
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
+    margin: 32px auto 0;
     background: var(--surface);
-    border: 2px solid var(--accent);
+    border-color: var(--accent);
 }
 
 .xp-item.now .xp-node {
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px rgba(var(--trace), .6);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 5px var(--surface), 0 0 0 8px var(--accent-soft), 0 0 22px rgba(var(--trace), .45);
 }
 
-.xp-body h4 {
+.xp-card {
+    margin: 6px 0 14px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    transition: background .25s, border-color .25s;
+}
+
+.xp-item:hover .xp-card,
+.xp-item.now .xp-card {
+    background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+}
+
+.xp-card h4 {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 10px;
-    font-size: 16.5px;
+    font-size: 17px;
     font-weight: 600;
     line-height: 1.35;
+}
+
+.xp-inst {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 4px;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.xp-inst strong {
+    font-weight: 600;
+    color: var(--text);
+    opacity: .85;
+}
+
+.xp-mini {
+    height: 22px;
+    width: auto;
+    margin-right: 6px;
+    padding: 2px 4px;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.xp-pi {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.xp-pi span {
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    font: 600 10px/1.2 var(--mono);
+    letter-spacing: .08em;
+    color: var(--muted);
 }
 
 .xp-current {
@@ -2534,102 +2616,33 @@ main,
     text-transform: uppercase;
 }
 
-.xp-body p {
-    margin-top: 4px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 0;
-    font-size: 14px;
-    color: var(--muted);
-}
-
-.xp-pi {
-    color: var(--ink-2);
-}
-
-.xp-pi + .xp-place::before {
-    content: "·";
-    margin: 0 8px;
-    color: var(--accent);
-    font-weight: 700;
-}
-
-/* lab logos sit on a light tile so dark artwork reads in both themes */
-.xp-body.has-logo {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.xp-logo {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 150px;
-    height: 72px;
-    padding: 6px 10px;
-    border-radius: 10px;
-    background: #fff;
-    border: 1px solid var(--line);
-    box-shadow: 0 4px 14px -8px rgba(0, 0, 0, .35);
-}
-
-.xp-logo img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-.xp-item:hover .xp-body h4 {
-    color: var(--accent-ink);
-}
-
-@media (max-width: 640px) {
-    .xp-item {
-        grid-template-columns: var(--rail) minmax(0, 1fr);
-        gap: 2px 14px;
-    }
-
-    .xp-item::before {
-        left: calc(var(--rail) / 2 - 1px);
-    }
-
-    .xp-when {
-        grid-column: 2;
-        grid-row: 1;
-        text-align: left;
-        padding-top: 0;
-    }
-
-    .xp-node {
-        grid-column: 1;
-        grid-row: 1;
-        margin-top: 4px;
-    }
-
-    .xp-body {
-        grid-column: 2;
-    }
-
-    .xp-body p {
-        display: grid;
-    }
-
-    .xp-pi + .xp-place::before {
-        content: none;
-    }
-
-    .xp-body.has-logo {
+@media (max-width: 760px) {
+    .xp-head {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
+        gap: 6px;
     }
 
-    .xp-logo {
-        order: 2;
-        width: 160px;
-        height: 76px;
+    .xp-item {
+        --node: 50px;
+        grid-template-columns: var(--node) minmax(0, 1fr);
+        column-gap: 14px;
     }
+
+    .xp-item::before { left: calc(var(--node) / 2 - 1px); }
+
+    .xp-date { display: none; }
+
+    .xp-period-m {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .xp-card {
+        margin: 4px 0 10px;
+        padding: 12px 14px;
+    }
+
+    .xp-card h4 { font-size: 16px; }
 }
 
 /* ---------- scene breaks: text-free windows onto the BCI animation ---------- */

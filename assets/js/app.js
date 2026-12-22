@@ -206,6 +206,42 @@ function rotateFocus() {
     }, 2800);
 }
 
+// Research experience grouped by institution (the part of "place" before the comma),
+// newest first, with each group's logos, name and overall years.
+function renderExperience(exp) {
+    const year = e => ((e.period || '').match(/\b(?:19|20)\d{2}\b/) || [''])[0];
+    const insts = new Set(exp.map(e => String(e.place || '').split(/\s*,\s*/)[0])).size;
+    let lastYear = '';
+    return `<div class="xp reveal">
+        <div class="xp-head">
+          <h3 class="xp-title">Research experience</h3>
+          <span class="xp-count">${exp.length} positions · ${insts} institutions</span>
+        </div>
+        <ol class="xp-line">${exp.map(e => {
+            const cur = /present/i.test(e.period || '');
+            const y = year(e), showYear = y && y !== lastYear;
+            lastYear = y || lastYear;
+            const logos = [].concat(e.logo || []).filter(Boolean);
+            const [inst, ...where] = String(e.place || '').split(/\s*,\s*/);
+            return `
+          <li class="xp-item${cur ? ' now' : ''}${showYear ? ' first-of-year' : ''}">
+            <div class="xp-date">
+              ${showYear ? `<span class="xp-year">${esc(y)}</span>` : ''}
+              <span class="xp-period">${esc(e.period)}</span>
+            </div>
+            <div class="xp-node${logos.length ? '' : ' plain'}">${logos.length
+                ? `<img src="${esc(logos[0])}" alt="${esc(inst)} logo" loading="lazy">` : ''}</div>
+            <div class="xp-card">
+              <span class="xp-period xp-period-m">${esc(e.period)}</span>
+              <h4>${esc(e.lab)}${cur ? '<span class="xp-current">Current</span>' : ''}</h4>
+              <p class="xp-inst">${logos.slice(1).map(l => `<img class="xp-mini" src="${esc(l)}" alt="" loading="lazy">`).join('')}<strong>${esc(inst)}</strong>${where.length ? ` · ${esc(where.join(', '))}` : ''}</p>
+              ${e.pi ? `<p class="xp-pi"><span>PI</span>${esc(e.pi)}</p>` : ''}
+            </div>
+          </li>`;
+        }).join('')}</ol>
+      </div>`;
+}
+
 function autoStat(kind, d) {
     switch (kind) {
         case 'publications': return state.pubs.filter(p => p.type !== 'Patent').length;
@@ -291,27 +327,7 @@ function renderAbout(d, n, alt) {
           </div>` : ''}
         </div>
       </div>
-      ${exp.length ? `<div class="xp reveal">
-        <div class="xp-head">
-          <h3 class="xp-title">Research experience</h3>
-          <span class="xp-count">${new Set(exp.map(e => `${e.lab}|${e.place}`)).size} labs</span>
-        </div>
-        <ol class="xp-list">${exp.map(e => {
-            const now = /present/i.test(e.period || '');
-            return `
-          <li class="xp-item${now ? ' now' : ''}">
-            <div class="xp-when">${esc(e.period)}</div>
-            <div class="xp-node" aria-hidden="true"></div>
-            <div class="xp-body${e.logo ? ' has-logo' : ''}">
-              ${e.logo ? `<span class="xp-logo"><img src="${esc(e.logo)}" alt="${esc(e.lab)} logo" loading="lazy"></span>` : ''}
-              <div class="xp-text">
-              <h4>${esc(e.lab)}${now ? '<span class="xp-current">Current</span>' : ''}</h4>
-              <p>${e.pi ? `<span class="xp-pi">${esc(e.pi)}</span>` : ''}${e.place ? `<span class="xp-place">${esc(e.place)}</span>` : ''}</p>
-              </div>
-            </div>
-          </li>`;
-        }).join('')}</ol>
-      </div>` : ''}
+      ${exp.length ? renderExperience(exp) : ''}
     `);
 }
 
