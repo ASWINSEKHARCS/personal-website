@@ -17,6 +17,12 @@ profile:
   name: Aswin Sekhar C S
   short_name: Aswin                    # used in the browser tab and footer
   role: Doctoral Researcher · Brain–Computer Interfaces
+  hero_focus:                           # research areas listed under your role on the first screen
+    - Brain–Computer Interfaces
+    - Generative AI for Biomedical Signals
+    - Deep Learning for Neural Signal Processing
+    - Neurodegenerative Disorders
+    - Clinical Neurorehabilitation and Neurotechnology
   photo: assets/img/profile.jpg
   location: Singapore
   available: true                       # shows the "Open to collaboration" badge

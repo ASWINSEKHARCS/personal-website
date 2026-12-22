@@ -160,36 +160,20 @@ const I = {
 /* ================================================================ */
 function renderHero(d) {
     const p = d.profile || {};
-    const L = p.links || {};
-    const pos = list(d.positions);
-
-    const socials = [
-        ['email', L.email && `mailto:${L.email}`, 'Email'],
-        ['scholar', L.scholar, 'Google Scholar'],
-        ['linkedin', L.linkedin, 'LinkedIn'],
-        ['github', L.github, 'GitHub'],
-        ['orcid', L.orcid, 'ORCID'],
-        ['researchgate', L.researchgate, 'ResearchGate'],
-    ].filter(s => s[1]).map(([k, u, label]) =>
-        `<a href="${esc(safeUrl(u))}"${extAttrs(u)} aria-label="${label}" title="${label}">${I[k === 'email' ? 'mail' : k]}</a>`).join('');
+    const focus = list(p.hero_focus);
 
     const intro = `
       <div class="hero-id">
         <div class="hero-text">
-          ${p.available ? `<div class="eyebrow"><span class="status-dot"></span>${esc(p.available_text || 'Available')}</div>` : ''}
           <h1>${esc(p.name).replace(/ (?=\S{1,2}(\s|$))/g, '\u00a0')}</h1>
           <p class="hero-role">${esc(p.role)}</p>
-          <p class="affil">${pos.map(x => esc(x.org.replace(/\s*\(.*?\)\s*/g, ' ').trim())).join('<span>·</span>')}</p>
-          <p class="hero-tagline">${md(p.tagline)}</p>
+          ${focus.length ? `<ul class="hero-focus">${focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
           <div class="hero-actions">
             <a class="btn btn-primary" href="#research">View research ${I.arrow}</a>
             <a class="btn" href="#publications">Publications</a>
-            ${L.cv ? `<a class="btn" href="${esc(safeUrl(L.cv))}" target="_blank" rel="noopener">${I.cv} CV</a>` : ''}
           </div>
-          <div class="socials">${socials}</div>
         </div>
       </div>`;
-
 
     return `<section class="hero" id="top">
       <div class="container hero-grid">
