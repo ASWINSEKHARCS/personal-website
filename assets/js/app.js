@@ -166,6 +166,7 @@ const I = {
 function renderHero(d) {
     const p = d.profile || {};
     const focus = list(p.hero_focus);
+    const cv = safeUrl((p.links || {}).cv);
 
     const intro = `
       <div class="hero-id">
@@ -177,7 +178,9 @@ function renderHero(d) {
             <ul class="hf-roll">${focus.map((f, i) => `<li${i === 0 ? ' class="on"' : ''}>${esc(f)}</li>`).join('')}</ul>
           </div>` : ''}
           <div class="hero-actions">
-            ${d.site?.sections?.research === false
+            ${cv
+                ? `<a class="btn btn-primary" href="${esc(encodeURI(cv))}" download="${esc(cv.split('/').pop())}">CV ${I.down}</a>`
+                : d.site?.sections?.research === false
                 ? `<a class="btn btn-primary" href="#about">About me ${I.arrow}</a>`
                 : `<a class="btn btn-primary" href="#research">View research ${I.arrow}</a>`}
             <a class="btn" href="#publications">Publications</a>

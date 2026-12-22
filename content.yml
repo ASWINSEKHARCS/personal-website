@@ -55,7 +55,7 @@ profile:
     github: ""
     orcid: ""
     researchgate: ""
-    cv: ""                              # e.g. assets/Aswin_CV.pdf  (upload the PDF, then put its path here)
+    cv: "CV_Aswin Sekhar C S.pdf"       # path to the PDF in this folder; leave "" to hide the CV buttons
 
 # Headline numbers in the hero. Use either  value:  (you type the number)
 # or  auto:  (counted for you) — auto options: publications, projects,
