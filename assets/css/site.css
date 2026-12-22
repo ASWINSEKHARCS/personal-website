@@ -2537,30 +2537,32 @@ main,
     margin: 0 7px;
 }
 
+/* logos: one white strip per row, same height everywhere, right-aligned */
 .xp-logos {
+    justify-self: end;
     display: flex;
-    gap: 6px;
-}
-
-/* light tile so dark artwork reads in both themes */
-.xp-logo {
-    display: grid;
-    place-items: center;
-    min-width: 40px;
-    max-width: 84px;
-    height: 40px;
-    padding: 3px 4px;
-    border-radius: 9px;
+    align-items: center;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
     background: #fff;
     border: 1px solid var(--line);
+    box-shadow: 0 4px 12px -8px rgba(0, 0, 0, .35);
 }
 
-.xp-logo img {
+.xp-logos img {
     display: block;
-    height: 32px;
+    height: 28px;
     width: auto;
-    max-width: 76px;
+    max-width: 110px;
     object-fit: contain;
+}
+
+.xp-logos img + img {
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px solid #e2e5e3;
+    box-sizing: content-box;
 }
 
 .xp-current {
@@ -2580,8 +2582,6 @@ main,
     }
 
     .xp-item {
-        grid-template-columns: 12px minmax(0, 1fr) auto;
-        grid-template-areas: "dot period logos" "dot main logos";
         column-gap: 12px;
         align-items: start;
         padding: 10px 8px;
@@ -2594,20 +2594,23 @@ main,
     .xp-dot { grid-area: dot; margin-top: 3px; }
     .xp-period { grid-area: period; text-align: left; font-size: 11.5px; }
     .xp-main { grid-area: main; margin-top: 2px; }
-    .xp-logos { grid-area: logos; flex-direction: column; gap: 4px; }
+    .xp-logos { grid-area: logos; }
 
-    .xp-logos { align-items: flex-end; }
-
-    .xp-logo {
-        min-width: 34px;
-        max-width: 70px;
-        height: 34px;
+    .xp-item {
+        grid-template-areas: "dot period" "dot main" "dot logos";
+        grid-template-columns: 12px minmax(0, 1fr);
     }
 
-    .xp-logo img {
-        height: 26px;
-        max-width: 60px;
+    .xp-logos {
+        justify-self: start;
+        height: 30px;
+        margin-top: 6px;
+        padding: 0 8px;
+        border-radius: 8px;
     }
+
+    .xp-logos img { height: 20px; max-width: 84px; }
+    .xp-logos img + img { margin-left: 8px; padding-left: 8px; }
 
     .xp-pi { display: block; }
     .xp-pi::before { content: none; }

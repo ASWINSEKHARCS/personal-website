@@ -218,7 +218,9 @@ function renderExperience(exp) {
         <ol class="xp-line">${exp.map(e => {
             const cur = /present/i.test(e.period || '');
             const logos = [].concat(e.logo || []).filter(Boolean);
-            const [inst, ...where] = String(e.place || '').split(/\s*,\s*/);
+            const parts = String(e.place || '').split(/\s*,\s*/);
+            const where = parts.length > 1 ? [parts.pop()] : [];
+            const inst = parts.join(', ');
             return `
           <li class="xp-item${cur ? ' now' : ''}">
             <span class="xp-period">${esc(e.period)}</span>
@@ -227,7 +229,7 @@ function renderExperience(exp) {
               <h4>${esc(e.lab)}${cur ? '<span class="xp-current">Current</span>' : ''}</h4>
               <p class="xp-meta"><strong>${esc(inst)}</strong>${where.length ? `<span class="xp-sep">${esc(where.join(', '))}</span>` : ''}${e.pi ? `<span class="xp-sep xp-pi">PI ${esc(e.pi)}</span>` : ''}</p>
             </div>
-            ${logos.length ? `<div class="xp-logos">${logos.map(l => `<span class="xp-logo"><img src="${esc(l)}" alt="" loading="lazy"></span>`).join('')}</div>` : ''}
+            ${logos.length ? `<div class="xp-logos">${logos.map(l => `<img src="${esc(l)}" alt="" loading="lazy">`).join('')}</div>` : ''}
           </li>`;
         }).join('')}</ol>
       </div>`;
