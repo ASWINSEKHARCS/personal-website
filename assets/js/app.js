@@ -246,7 +246,11 @@ function renderAbout(d, n, alt) {
         </header>
         <h4 class="appt-role">${esc(x.title)}</h4>
         <p class="appt-org">${esc(org.replace(/\s*\([^)]*\)\s*/g, ' ').trim())}</p>
-        ${x.detail ? `<p class="appt-detail">${md(x.detail)}</p>` : ''}
+        ${x.detail ? (() => {
+            // "Dept, Service, Cluster" → department on its own line, the rest as a quieter line
+            const [main, ...rest] = String(x.detail).split(/\s*,\s*/);
+            return `<p class="appt-detail">${md(main)}</p>${rest.length ? `<p class="appt-sub">${rest.map(esc).join('<span>·</span>')}</p>` : ''}`;
+        })() : ''}
         ${people ? `<dl class="appt-people">${people}</dl>` : ''}
       </article>`;
     }).join('');

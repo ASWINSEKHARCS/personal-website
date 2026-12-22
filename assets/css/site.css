@@ -2370,6 +2370,20 @@ main,
     color: var(--muted);
 }
 
+.appt-sub {
+    margin-top: 4px;
+    font: 500 11.5px/1.5 var(--mono);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: .85;
+}
+
+.appt-sub span {
+    margin: 0 7px;
+    color: var(--accent);
+}
+
 .appt-people {
     margin: 18px 0 0;
     padding-top: 16px;
