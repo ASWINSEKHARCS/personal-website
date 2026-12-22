@@ -447,6 +447,32 @@ leadership:
     period: May 2018 – May 2020
 
 # ---------------------------------------------------------------------
+#  PHOTOS (shown under Teaching, Talks & Leadership; click to enlarge)
+#   image: file inside assets/img/gallery/   caption: short description
+# ---------------------------------------------------------------------
+gallery:
+  - image: assets/img/gallery/signify-poster.webp
+    caption: Signify Pre-Event I — talk on brain–computer interfaces, IEEE SPS Kerala Chapter, FISAT
+  - image: assets/img/gallery/talk-mic.webp
+    caption: Invited talk
+  - image: assets/img/gallery/talk-classroom.webp
+    caption: Invited talk
+  - image: assets/img/gallery/sigma-poster.webp
+    caption: SIGMA — From Waves to Wonders, IEEE SPS Kerala Chapter, MACE
+  - image: assets/img/gallery/sigma-memento.webp
+    caption: Memento from SIGMA, MACE
+  - image: assets/img/gallery/workshop-class.webp
+    caption: Workshop session
+  - image: assets/img/gallery/exhibition-demo.webp
+    caption: Explaining our work at an exhibition
+  - image: assets/img/gallery/nitc-exhibition.webp
+    caption: National Institute of Technology Calicut exhibition stall
+  - image: assets/img/gallery/robotics-team.webp
+    caption: With the robotics team
+  - image: assets/img/gallery/team-lab.webp
+    caption: With the team
+
+# ---------------------------------------------------------------------
 #  EDUCATION (newest first)
 # ---------------------------------------------------------------------
 education:

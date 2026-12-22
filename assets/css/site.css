@@ -1786,7 +1786,8 @@ main,
     box-shadow: var(--shadow);
 }
 
-.two-col h3.col-h {
+.two-col h3.col-h,
+.tl-panel h3.col-h {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1799,7 +1800,8 @@ main,
     border-bottom: 1px solid var(--line);
 }
 
-.two-col h3.col-h::before {
+.two-col h3.col-h::before,
+.tl-panel h3.col-h::before {
     content: "";
     width: 7px;
     height: 7px;
@@ -2854,4 +2856,109 @@ main,
 
 .pub-toggle[aria-expanded="true"] .pub-toggle-arrow {
     transform: rotate(-90deg);
+}
+
+/* ---------- Teaching, Talks & Leadership: photo wall ---------- */
+.gallery {
+    margin-top: clamp(18px, 2.4vw, 28px);
+}
+
+.gallery-wall {
+    columns: 5 150px;
+    column-gap: 12px;
+    margin-top: 14px;
+}
+
+.shot {
+    break-inside: avoid;
+    margin: 0 0 12px;
+}
+
+.shot-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    cursor: zoom-in;
+}
+
+.shot-btn img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform .4s ease, filter .3s;
+}
+
+.shot-btn:hover img,
+.shot-btn:focus-visible img {
+    transform: scale(1.04);
+}
+
+.shot figcaption {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.lightbox {
+    max-width: min(92vw, 720px);
+    max-height: 92vh;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.lightbox::backdrop {
+    background: rgba(5, 8, 12, .72);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.lightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: 78vh;
+    min-width: min(80vw, 420px);
+    margin: 0 auto;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.lightbox-cap {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .gallery-wall { columns: 2; column-gap: 10px; }
+    .shot { margin-bottom: 10px; }
+}
+
+@media print {
+    .gallery { display: none; }
 }

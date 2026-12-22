@@ -558,8 +558,8 @@ function renderAwards(d, n, alt) {
 }
 
 function renderTalks(d, n, alt) {
-    const t = list(d.talks), l = list(d.leadership);
-    if (!t.length && !l.length) return '';
+    const t = list(d.talks), l = list(d.leadership), g = list(d.gallery).filter(x => x && x.image);
+    if (!t.length && !l.length && !g.length) return '';
     return section('talks', alt, `
       ${head(n, '', 'Teaching, Talks & Leadership')}
       <div class="two-col">
@@ -575,6 +575,22 @@ function renderTalks(d, n, alt) {
             <p>${esc(x.org)}</p>
           </div>`).join('')}</div>` : ''}
       </div>
+      ${g.length ? `<div class="tl-panel gallery reveal">
+        <h3 class="col-h">Moments</h3>
+        <div class="gallery-wall">${g.map((x, i) => `
+          <figure class="shot">
+            <button class="shot-btn" data-shot="${i}" aria-label="Enlarge photo: ${esc(x.caption || '')}">
+              <img src="${esc(x.image)}" alt="${esc(x.caption || '')}" loading="lazy">
+            </button>
+            ${x.caption ? `<figcaption>${esc(x.caption)}</figcaption>` : ''}
+          </figure>`).join('')}
+        </div>
+      </div>
+      <dialog class="lightbox" id="lightbox" aria-label="Photo">
+        <button class="lightbox-close" data-lightbox-close aria-label="Close">×</button>
+        <img alt="">
+        <p class="lightbox-cap"></p>
+      </dialog>` : ''}
     `);
 }
 
@@ -765,6 +781,18 @@ function wireUp() {
 
     // copy buttons (citations, email)
     document.addEventListener('click', async e => {
+        const shot = e.target.closest('[data-shot]');
+        if (shot) {
+            const x = list(state.data.gallery)[+shot.dataset.shot], lb = document.getElementById('lightbox');
+            if (x && lb) {
+                const img = lb.querySelector('img');
+                img.src = x.image; img.alt = x.caption || '';
+                lb.querySelector('.lightbox-cap').textContent = x.caption || '';
+                lb.showModal();
+            }
+        }
+        const lbx = document.getElementById('lightbox');
+        if (lbx?.open && (e.target === lbx || e.target.closest('[data-lightbox-close]'))) lbx.close();
         const t = e.target.closest('[data-pubs-toggle]');
         if (t) {
             state.pubsAll = !state.pubsAll;
