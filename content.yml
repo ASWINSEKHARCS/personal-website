@@ -89,6 +89,9 @@ positions:
     org: KK Women's and Children's Hospital (KKH)
     period: 2024 – Present
     detail: Department of Paediatric Neurology, Neurology Services, SingHealth
+    people:
+      - label: Supervisor
+        name: Dr Teo Jia Hui
 
 # ---------------------------------------------------------------------
 #  RESEARCH EXPERIENCE (timeline, newest first)
