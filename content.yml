@@ -20,7 +20,7 @@ profile:
   hero_focus:                           # research areas listed under your role on the first screen
     - Brain–Computer Interfaces
     - Generative AI for Biomedical Signals
-    - Deep Learning for Neural Signal Processing
+    - Deep learning for Neural Signal Processing
     - Neurodegenerative Disorders
     - Clinical Neurorehabilitation and Neurotechnology
     - Robotics
@@ -42,7 +42,7 @@ profile:
     - Brain–Computer Interfaces
     - EEG / LFP Signal Processing
     - Computational Neuroscience
-    - Deep Learning for Biosignals
+    - Deep learning for Biosignals
     - Clinical Neurotechnology
     - Neurorehabilitation
 
@@ -166,7 +166,7 @@ projects:
       - Guided by Dr. Subha DP, Biomedical Signal Processing Laboratory, Department of Electrical & Electronics Engineering, NIT Calicut.
       - In collaboration with the Psychiatry Department, Government Medical College, Kozhikode.
       - Published at IEEE INDISCON 2023 and granted Indian Patent No. 571,912.
-    tags: [Deep Learning, EEG, LSTM, Clinical Psychiatry]
+    tags: [Deep learning, EEG, LSTM, Clinical Psychiatry]
 
   - id: alzheimers
     title: Alzheimer's Brain Dynamics
@@ -418,7 +418,7 @@ talks:
     venue: Mar Athanasius College of Engineering
     date: Apr 2024
     kind: Guest Speaker
-  - title: Introduction to Machine Learning & Deep Learning
+  - title: Introduction to Machine Learning & Deep learning
     venue: SANKETH'23 Workshop, NIT Calicut
     date: Apr 2023
     kind: Workshop Lecturer
@@ -510,7 +510,7 @@ education:                             # logo: optional; schools without one sho
 # ---------------------------------------------------------------------
 skills:
   - group: Signal Processing & ML
-    items: [Python, MATLAB, Deep Learning, Machine Learning, EEG / LFP / EMG analysis, OpenCV]
+    items: [Python, MATLAB, Deep learning, Machine Learning, EEG / LFP / EMG analysis, OpenCV]
   - group: Programming & Systems
     items: [C / C++, Arduino, NodeMCU, NVIDIA Jetson, IoT protocols]
   - group: Neuro Tools
