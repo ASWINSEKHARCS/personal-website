@@ -521,9 +521,12 @@ skills:
 # ---------------------------------------------------------------------
 contact:
   heading: Connect
-  text: >-
-    I'm always happy to talk about brain–computer interfaces, EEG analytics,
-    clinical collaborations or speaking opportunities.
+  text: Open to research collaborations, clinical partnerships and speaking invitations.
+  topics:                                # shown as tags under the text
+    - Brain–computer interfaces
+    - EEG analytics
+    - Clinical collaborations
+    - Speaking opportunities
 
 # ---------------------------------------------------------------------
 #  SITE SETTINGS

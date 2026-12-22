@@ -651,20 +651,39 @@ function renderSkills(d, n, alt) {
 }
 
 function renderContact(d, n, alt) {
-    const c = d.contact || {}, L = d.profile?.links || {};
+    const c = d.contact || {}, p = d.profile || {}, L = p.links || {};
+    const orgs = list(d.positions).map(x => String(x.org || '').replace(/\s*\([^)]*\)\s*$/, '')).filter(Boolean);
+    const tile = (href, icon, title, sub, ext = true) => `
+          <a class="ct-tile" href="${esc(safeUrl(href))}"${ext ? ' target="_blank" rel="noopener"' : ''}>
+            <span class="ct-ico">${icon}</span>
+            <span class="ct-txt"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>
+            <span class="ct-go" aria-hidden="true">${ext ? I.ext : I.arrow}</span>
+          </a>`;
     return section('contact', alt, `
-      <div class="card contact-card reveal">
-        <div>
-          <h2>${esc(c.heading || 'Get in touch')}</h2>
-          <p>${md(c.text)}</p>
+      <div class="contact-card reveal">
+        <div class="ct-intro">
+          <h2>${esc(c.heading || 'Connect')}</h2>
+          ${c.text ? `<p class="ct-lead">${md(c.text)}</p>` : ''}
+          ${list(c.topics).length ? `<ul class="ct-topics">${list(c.topics).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+          <dl class="ct-meta">
+            ${p.location ? `<div><dt>Based in</dt><dd>${esc(p.location)}</dd></div>` : ''}
+            ${orgs.length ? `<div><dt>Affiliations</dt><dd>${orgs.map(esc).join('<br>')}</dd></div>` : ''}
+          </dl>
         </div>
-        <div class="contact-actions">
-          ${L.email ? `<div class="email-row"><a href="mailto:${esc(L.email)}">${esc(L.email)}</a>
-            <button class="mini-btn" data-copy="${esc(L.email)}">${I.copy} Copy</button></div>
-            <a class="btn btn-primary" href="mailto:${esc(L.email)}">${I.send} Send an email</a>` : ''}
-          ${L.scholar ? `<a class="btn" href="${esc(safeUrl(L.scholar))}" target="_blank" rel="noopener">Google Scholar ${I.ext}</a>` : ''}
-          ${L.linkedin ? `<a class="btn" href="${esc(safeUrl(L.linkedin))}" target="_blank" rel="noopener">LinkedIn ${I.ext}</a>` : ''}
-          ${L.cv ? `<a class="btn" href="${esc(safeUrl(L.cv))}" target="_blank" rel="noopener">Download CV ${I.down}</a>` : ''}
+        <div class="ct-links">
+          ${L.email ? `
+          <div class="ct-tile ct-email">
+            <span class="ct-ico">${I.mail}</span>
+            <a class="ct-txt" href="mailto:${esc(L.email)}"><strong>Email</strong><small>${esc(L.email)}</small></a>
+            <button class="mini-btn" data-copy="${esc(L.email)}" aria-label="Copy email address">${I.copy} Copy</button>
+          </div>` : ''}
+          ${L.scholar ? tile(L.scholar, I.scholar, 'Google Scholar', 'Publications & citations') : ''}
+          ${L.linkedin ? tile(L.linkedin, I.linkedin, 'LinkedIn', 'Professional profile') : ''}
+          ${L.orcid ? tile(L.orcid, I.orcid, 'ORCID', 'Researcher ID') : ''}
+          ${L.researchgate ? tile(L.researchgate, I.researchgate, 'ResearchGate', 'Papers & projects') : ''}
+          ${L.github ? tile(L.github, I.github, 'GitHub', 'Code & software') : ''}
+          ${L.cv ? tile(L.cv, I.cv, 'Curriculum vitae', 'Download PDF') : ''}
+          ${L.email ? `<a class="btn btn-primary ct-send" href="mailto:${esc(L.email)}">${I.send} Send an email</a>` : ''}
         </div>
       </div>
     `);
