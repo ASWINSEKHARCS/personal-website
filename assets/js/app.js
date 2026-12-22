@@ -230,10 +230,9 @@ function renderAbout(d, n, alt) {
         const v = s.auto ? autoStat(s.auto, d) : s.value;
         return `<div class="stat" style="--sc:${statColors[i % statColors.length]}"><div class="stat-value" data-count="${esc(v)}">${esc(v)}</div><div class="stat-label">${esc(s.label)}</div></div>`;
     }).join('');
-    // current appointments: badge from "(SIT)" style abbreviations, names split on "&"
+    // current appointments: names split on "&" show one per line
     const positions = list(d.positions).map(x => {
         const org = String(x.org || '');
-        const abbr = (org.match(/\(([^)]+)\)/) || [])[1] || org.split(/\s+/).filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 4);
         const people = list(x.people).map(pp => {
             const names = String(pp.name || '').split(/\s*&\s*/).filter(Boolean);
             const shown = names.map((nm, k) => k === 0 && pp.url
@@ -243,7 +242,6 @@ function renderAbout(d, n, alt) {
         return `
       <article class="card appt">
         <header class="appt-head">
-          <span class="appt-badge" aria-hidden="true">${esc(abbr)}</span>
           <span class="appt-when"><span class="appt-live"></span>${esc(x.period)}</span>
         </header>
         <h4 class="appt-role">${esc(x.title)}</h4>

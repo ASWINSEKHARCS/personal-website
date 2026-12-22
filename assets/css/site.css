@@ -2327,23 +2327,8 @@ main,
 .appt-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
-    margin-bottom: 16px;
-}
-
-.appt-badge {
-    display: grid;
-    place-items: center;
-    min-width: 44px;
-    height: 44px;
-    padding: 0 8px;
-    border-radius: 12px;
-    background: var(--accent-soft);
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    color: var(--accent-ink);
-    font: 700 13px/1 var(--mono);
-    letter-spacing: .04em;
+    margin-bottom: 12px;
 }
 
 .appt-when {
