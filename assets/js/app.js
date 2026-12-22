@@ -596,7 +596,7 @@ function renderEducation(d, n, alt) {
     const e = list(d.education);
     if (!e.length) return '';
     return section('education', alt, `
-      ${head(n, 'Education', 'Academic background')}
+      ${head(n, '', 'Academic Background')}
       <div class="edu">${e.map((x, i) => `
         <article class="card edu-item reveal" style="--d:${i * .06}s">
           <span class="period">${esc(x.period)}</span>
