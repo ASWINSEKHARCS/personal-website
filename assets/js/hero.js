@@ -35,7 +35,7 @@ const VIEWS = [
     { x: 10, y: 45, w: 470, h: 480 },
     { x: 300, y: 10, w: 900, h: 540 },
     { x: 770, y: -40, w: 660, h: 400 },
-    { x: 560, y: -20, w: 1600, h: 600 },
+    { x: 560, y: 40, w: 1600, h: 600 },
 ];
 const AMP = { x: 378, y: -40, w: 124, h: 76 };
 const TRACE = { x0: 476, x1: 660, y0: -100, y1: 20 };
@@ -45,7 +45,7 @@ const OUT = { x: 990, y: -40, w: 118, h: 44 };
 const APP = { x: 1180, y: -40, w: 200, h: 136 };
 const APPS = ['Speller', 'Cursor', 'Smart home', 'Neurofeedback'];
 const COMMANDS = [['RIGHT', 1], ['DOWN', 3], ['SELECT', 3], ['LEFT', 2], ['UP', 0], ['SELECT', 0]];
-const FEEDBACK = [[1100, -120], [660, -400], [228, -8]];      // quadratic curve: start, control, end (eye)
+const FEEDBACK = { cx: 760, cy: 0, rx: 540, ry: 230, a0: 0, a1: Math.PI * .95 }; // loop under the pipeline: app → eye
 
 export function startBackdrop({ canvas, hero, anchors }) {
     const visual = hero.querySelector('.hero-visual');
@@ -670,28 +670,34 @@ export function startBackdrop({ canvas, hero, anchors }) {
 
     /* ---------- feedback arc ---------- */
     function drawFeedback(t, ph, s, px) {
-        const [a, c, b] = FEEDBACK;
+        // the loop closes underneath the pipeline: out of the application, down and round to the eye
+        const { cx, cy, rx, ry, a0, a1 } = FEEDBACK;
+        const at = u => { const a = lerp(a0, a1, u); return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; };
         ctx.strokeStyle = rgba(C.neural2, .4 * s);
         ctx.lineWidth = 1.4 * px;
         ctx.setLineDash([6 * px, 6 * px]);
-        ctx.lineDashOffset = t * 30;
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]); ctx.stroke();
+        ctx.lineDashOffset = -t * 30;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke();
         ctx.setLineDash([]);
+        // arrowhead into the eye
+        const [ex, ey] = at(1), [qx, qy] = at(.985), ang = Math.atan2(ey - qy, ex - qx), al = 9 * px;
+        ctx.strokeStyle = rgba(C.neural2, .7 * s);
+        ctx.beginPath();
+        ctx.moveTo(ex - al * Math.cos(ang - .5), ey - al * Math.sin(ang - .5)); ctx.lineTo(ex, ey);
+        ctx.lineTo(ex - al * Math.cos(ang + .5), ey - al * Math.sin(ang + .5));
+        ctx.stroke();
         if (ph > .72) {
             const k = (ph - .72) / .28;
             for (let j = 0; j < 3; j++) {
-                const u = clamp(k - j * .06);
-                const x = (1 - u) ** 2 * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0];
-                const y = (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1];
+                const [x, y] = at(clamp(k - j * .05));
                 ctx.fillStyle = rgba(C.neural2, s * (1 - j * .3));
                 ctx.shadowColor = rgba(C.neural2, 1); ctx.shadowBlur = 12;
                 ctx.beginPath(); ctx.arc(x, y, (3.2 - j * .7) * px, 0, 6.283); ctx.fill();
                 ctx.shadowBlur = 0;
             }
         }
-        const mid = [.25 * a[0] + .5 * c[0] + .25 * b[0], .25 * a[1] + .5 * c[1] + .25 * b[1]];
-        label('VISUAL FEEDBACK', mid[0], mid[1] - 14, 'center', s, px, 10, C.neural2);
-        label('closed loop', mid[0], mid[1] + 8, 'center', s * .8, px, 9);
+        label('VISUAL FEEDBACK', cx, cy + ry + 22, 'center', s, px, 10, C.neural2);
+        label('closed loop', cx, cy + ry + 38, 'center', s * .8, px, 9);
     }
 
     /* ---------- helpers ---------- */
