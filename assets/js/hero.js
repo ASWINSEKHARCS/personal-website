@@ -556,16 +556,19 @@ export function startBackdrop({ canvas, hero, anchors }) {
         ctx.beginPath(); ctx.moveTo(TRACE.x1 + 6, -40); ctx.lineTo(FILTER.x - FILTER.w / 2, -40); ctx.stroke();
         ctx.setLineDash([]);
         panel(FILTER.x - FILTER.w / 2, FILTER.y - FILTER.h / 2, FILTER.w, FILTER.h, 9, C.decode, s, px);
+        // band-power features: theta rises and alpha falls with attention
+        const bands = [['θ', .35 + .55 * attShown], ['α', .85 - .55 * attShown], ['β', .45 + .08 * Math.sin(ph * 6.283)]];
         ctx.globalAlpha = s;
-        ctx.strokeStyle = rgba(C.decode, .95); ctx.lineWidth = 1.2 * px; ctx.beginPath();
-        for (let i = 0; i <= 40; i++) {
-            const xx = FILTER.x - 22 + i * 1.1, yy = FILTER.y - 2 - Math.sin(i * .5) * 8 * Math.exp(-(((i - 20) / 11) ** 2));
-            i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
-        }
-        ctx.stroke();
+        bands.forEach(([, v], i) => {
+            const bx = FILTER.x - 18 + i * 14, bh = 28 * clamp(v, .08, 1);
+            ctx.fillStyle = rgba(i === 0 ? C.action : C.decode, .85);
+            roundRect(bx - 4.5, FILTER.y + 9 - bh, 9, bh, 2); ctx.fill();
+        });
         ctx.globalAlpha = 1;
-        label('4–30 Hz', FILTER.x, FILTER.y + 18, 'center', s, px, 8.5);
-        label('BAND-PASS', FILTER.x, FILTER.y - FILTER.h / 2 - 10, 'center', s, px, 9);
+        bands.forEach(([n], i) => label(n, FILTER.x - 18 + i * 14, FILTER.y + 19, 'center', s * .9, px, 8.5));
+        label('FEATURE', FILTER.x, FILTER.y - FILTER.h / 2 - 22, 'center', s, px, 9);
+        label('EXTRACTION', FILTER.x, FILTER.y - FILTER.h / 2 - 10, 'center', s, px, 9);
+        label('band power', FILTER.x, FILTER.y + FILTER.h / 2 + 14, 'center', s * .8, px, 8.5);
 
         const act = l => Math.exp(-(((ph - (.46 + l * .06)) / .045) ** 2));
         for (let l = 0; l < NN.length; l++) {
@@ -601,7 +604,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
             }
         }
         label('DEEP-LEARNING DECODER', NN[1].x, -40 - 78, 'center', s, px, 9.5, C.ink);
-        label('θ/α power → CNN-LSTM → attention', NN[1].x, -40 + 80, 'center', s * .8, px, 9);
+        label('CNN-LSTM → attention index', NN[1].x, -40 + 80, 'center', s * .8, px, 9);
     }
 
     function drawOutput(ph, s, px) {
