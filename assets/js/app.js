@@ -577,19 +577,17 @@ function renderTalks(d, n, alt) {
       </div>
       ${g.length ? `<div class="tl-panel gallery reveal">
         <h3 class="col-h">Moments</h3>
-        <div class="gallery-wall">${g.map((x, i) => `
-          <figure class="shot">
-            <button class="shot-btn" data-shot="${i}" aria-label="Enlarge photo: ${esc(x.caption || '')}">
-              <img src="${esc(x.image)}" alt="${esc(x.caption || '')}" loading="lazy">
-            </button>
-            ${x.caption ? `<figcaption>${esc(x.caption)}</figcaption>` : ''}
-          </figure>`).join('')}
+        <div class="strip" style="--n:${g.length}">
+          <div class="strip-track">${[0, 1].map(copy => g.map((x, i) => `
+            <button class="shot-btn" data-shot="${i}"${copy ? ' tabindex="-1" aria-hidden="true"' : ''} aria-label="Enlarge photo">
+              <img src="${esc(x.image)}" alt="${copy ? '' : esc(x.caption || 'Photo')}" loading="lazy">
+            </button>`).join('')).join('')}
+          </div>
         </div>
       </div>
       <dialog class="lightbox" id="lightbox" aria-label="Photo">
         <button class="lightbox-close" data-lightbox-close aria-label="Close">×</button>
         <img alt="">
-        <p class="lightbox-cap"></p>
       </dialog>` : ''}
     `);
 }
@@ -787,7 +785,6 @@ function wireUp() {
             if (x && lb) {
                 const img = lb.querySelector('img');
                 img.src = x.image; img.alt = x.caption || '';
-                lb.querySelector('.lightbox-cap').textContent = x.caption || '';
                 lb.showModal();
             }
         }

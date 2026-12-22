@@ -2863,20 +2863,35 @@ main,
     margin-top: clamp(18px, 2.4vw, 28px);
 }
 
-.gallery-wall {
-    columns: 5 150px;
-    column-gap: 12px;
-    margin-top: 14px;
+/* filmstrip: two copies of the photos drift left forever; hover pauses */
+.strip {
+    overflow: hidden;
+    margin-top: 16px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
-.shot {
-    break-inside: avoid;
-    margin: 0 0 12px;
+.strip-track {
+    --g: 12px;
+    display: flex;
+    gap: var(--g);
+    width: max-content;
+    animation: strip-drift calc(var(--n, 10) * 5s) linear infinite;
+}
+
+.strip:hover .strip-track,
+.strip:focus-within .strip-track {
+    animation-play-state: paused;
+}
+
+@keyframes strip-drift {
+    to { transform: translateX(calc(-50% - var(--g) / 2)); }
 }
 
 .shot-btn {
+    flex: none;
     display: block;
-    width: 100%;
+    height: 150px;
     padding: 0;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -2887,21 +2902,19 @@ main,
 
 .shot-btn img {
     display: block;
-    width: 100%;
-    height: auto;
-    transition: transform .4s ease, filter .3s;
+    height: 100%;
+    width: auto;
+    transition: transform .4s ease;
 }
 
 .shot-btn:hover img,
 .shot-btn:focus-visible img {
-    transform: scale(1.04);
+    transform: scale(1.05);
 }
 
-.shot figcaption {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--muted);
+@media (prefers-reduced-motion: reduce) {
+    .strip { overflow-x: auto; }
+    .strip-track { animation: none; }
 }
 
 .lightbox {
@@ -2931,13 +2944,6 @@ main,
     object-fit: contain;
 }
 
-.lightbox-cap {
-    margin-top: 10px;
-    font-size: 14px;
-    color: var(--muted);
-    text-align: center;
-}
-
 .lightbox-close {
     position: absolute;
     top: 8px;
@@ -2955,8 +2961,8 @@ main,
 }
 
 @media (max-width: 600px) {
-    .gallery-wall { columns: 2; column-gap: 10px; }
-    .shot { margin-bottom: 10px; }
+    .shot-btn { height: 112px; }
+    .strip-track { --g: 10px; }
 }
 
 @media print {
