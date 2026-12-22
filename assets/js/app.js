@@ -436,10 +436,6 @@ function highlightAuthors(authors) {
     return names.length ? e.replace(new RegExp(`(${names.join('|')})`, 'gi'), '<strong>$1</strong>') : e;
 }
 
-function citation(p) {
-    return `${p.authors} (${p.year}). ${p.title}. ${p.venue}.`.replace(/\s+/g, ' ').replace(/\.\./g, '.');
-}
-
 function renderPublications(d, n, alt) {
     const cfg = d.publications || {};
     const types = [...new Set(state.pubs.map(p => p.type))];
@@ -478,24 +474,33 @@ function drawPublications() {
         box.innerHTML = `<div class="empty">${state.pubs.length ? 'No publications match your search.' : 'Publications will appear here once publications.json is available.'}</div>`;
         return;
     }
-    const years = [...new Set(items.map(p => p.year))];
+    // show the latest few; the rest open with "Show more" (searching or filtering shows every match)
+    const LIMIT = 4;
+    const browsing = !q && type === '*';
+    const hidden = browsing && !state.pubsAll ? Math.max(0, items.length - LIMIT) : 0;
+    const shown = hidden ? items.slice(0, LIMIT) : items;
+    const years = [...new Set(shown.map(p => p.year))];
     box.innerHTML = years.map(y => `
       <div class="pub-year-group">
         <div class="pub-year">${esc(y || '—')}</div>
-        <div class="pubs">${items.filter(p => p.year === y).map(p => {
-        const i = state.pubs.indexOf(p);
+        <div class="pubs">${shown.filter(p => p.year === y).map(p => {
         return `<article class="card pub">
             <span class="pub-type${p.type === 'Patent' ? ' patent' : ''}">${esc(p.type)}</span>
             <h3 class="pub-title">${p.link ? `<a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</h3>
             <p class="pub-authors">${highlightAuthors(p.authors)}</p>
             <p class="pub-venue">${esc(p.venue)}</p>
-            <div class="pub-actions">
-              <button class="mini-btn" data-cite="${i}">${I.copy} Cite</button>
-              ${p.link ? `<a class="mini-btn" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">${I.ext} Open</a>` : ''}
-            </div>
+            ${p.link ? `<div class="pub-actions">
+              <a class="mini-btn" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">${I.ext} Open</a>
+            </div>` : ''}
           </article>`;
     }).join('')}</div>
-      </div>`).join('');
+      </div>`).join('') + (browsing && items.length > LIMIT ? `
+      <div class="pub-toggle">
+        <button class="btn" data-pubs-toggle aria-expanded="${state.pubsAll ? 'true' : 'false'}">
+          ${state.pubsAll ? 'Show fewer' : `Show ${hidden} more publication${hidden > 1 ? 's' : ''}`}
+          <span class="pub-toggle-arrow" aria-hidden="true">${I.arrow}</span>
+        </button>
+      </div>` : '');
 }
 
 /* ================================================================ */
@@ -756,8 +761,12 @@ function wireUp() {
 
     // copy buttons (citations, email)
     document.addEventListener('click', async e => {
-        const c = e.target.closest('[data-cite]');
-        if (c) { await copyText(citation(state.pubs[+c.dataset.cite])); toast('Citation copied'); }
+        const t = e.target.closest('[data-pubs-toggle]');
+        if (t) {
+            state.pubsAll = !state.pubsAll;
+            drawPublications();
+            if (!state.pubsAll) document.getElementById('publications')?.scrollIntoView({ block: 'start' });
+        }
         const m = e.target.closest('[data-copy]');
         if (m) { await copyText(m.dataset.copy); toast('Email address copied'); }
     });

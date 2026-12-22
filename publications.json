@@ -1,5 +1,13 @@
 [
     {
+        "title": "MWC-GAN: A Hybrid Multiscale Wavelet-Domain Conditional GAN for EOG Artefact Removal from EEG Signals",
+        "authors": "A Sekhar and JC Moncy and AP Vinod",
+        "venue": "2026 IEEE International Conference on Systems, Man, and Cybernetics (SMC), 2026",
+        "year": 2026,
+        "type": "Conference Paper",
+        "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=4EihBncAAAAJ&citation_for_view=4EihBncAAAAJ:UeHWp8X0CEIC"
+    },
+    {
         "title": "Design, fabrication, and control techniques of a four-DOF robotic wrist-hand exoskeleton",
         "authors": "Meby Mathew and S Kishore and CS Aswin Sekhar and Vivek Pankaj and AP Sudheer",
         "venue": "Robotica 43 (8), 2913-2931, 2025",
@@ -8,7 +16,7 @@
         "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=4EihBncAAAAJ&citation_for_view=4EihBncAAAAJ:9yKSN-GCB0IC"
     },
     {
-        "title": "AN ADVANCED SYSTEM AND MMETHOD FOR DIAGNOSING MENTAL HEALTH CONDITIONS USING ELECTROENCEPHALOGRAM SIGNAL",
+        "title": "AN ADVANCED SYSTEM AND METHOD FOR DIAGNOSING MENTAL HEALTH CONDITIONS USING ELECTROENCEPHALOGRAM SIGNAL",
         "authors": "Aswin Sekhar C S and Amal Raj and Subha D P",
         "venue": "IN Patent 571,912, 2025",
         "year": 2025,
@@ -16,7 +24,15 @@
         "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=4EihBncAAAAJ&citation_for_view=4EihBncAAAAJ:2osOgNQ5qMEC"
     },
     {
-        "title": "EEG biomarkers in Alzheimer’s and prodromal Alzheimer’s: A comprehensive analysis of spectral and connectivity features",
+        "title": "STESA-Net: A Hybrid Spatio-Temporal Self-Attentive Model for Attention-Inattention Classification from EEG",
+        "authors": "A Sekhar and PK Parashiva and AP Vinod",
+        "venue": "2025 IEEE International Conference on Systems, Man, and Cybernetics (SMC), 2025",
+        "year": 2025,
+        "type": "Conference Paper",
+        "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=4EihBncAAAAJ&citation_for_view=4EihBncAAAAJ:qjMakFHDy7sC"
+    },
+    {
+        "title": "EEG biomarkers in Alzheimer’s and prodromal Alzheimer’s: a comprehensive analysis of spectral and connectivity features",
         "authors": "Chowtapalle Anuraag Chetty and Harsha Bhardwaj and G Pradeep Kumar and T Devanand and CS Aswin Sekhar and Tuba Aktürk and Ilayda Kiyi and Görsev Yener and Bahar Güntekin and Justin Joseph and Chinnakkaruppan Adaikkan",
         "venue": "Alzheimer's Research & Therapy 16 (1), 236, 2024",
         "year": 2024,
@@ -26,7 +42,7 @@
     {
         "title": "Performance evaluation of LSTM models in detection of depression from EEG signals",
         "authors": "Aswin Sekhar and Amal Raj and Gayathri Arvind and Subha DP",
-        "venue": "2023 IEEE 4th Annual Flagship India Council International Subsections …, 2023",
+        "venue": "2023 IEEE 4th Annual Flagship India Council International Subsections Conference (INDISCON), 2023",
         "year": 2023,
         "type": "Conference Paper",
         "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=4EihBncAAAAJ&citation_for_view=4EihBncAAAAJ:u5HHmVD_uO8C"

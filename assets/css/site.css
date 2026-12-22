@@ -2788,3 +2788,24 @@ main,
         display: flex;
     }
 }
+
+/* publications: "Show more" */
+.pub-toggle {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+}
+
+.pub-toggle .btn {
+    gap: 10px;
+}
+
+.pub-toggle-arrow {
+    display: inline-flex;
+    transform: rotate(90deg);
+    transition: transform .25s;
+}
+
+.pub-toggle [aria-expanded="true"] .pub-toggle-arrow {
+    transform: rotate(-90deg);
+}
