@@ -34,10 +34,9 @@ profile:
   bio: >-
     I am an Industrial Doctorate student at the Singapore Institute of Technology and a
     Research Officer in the Department of Paediatric Neurology at KK Women's and
-    Children's Hospital. My work sits where neuroscience, biomedical signal
-    processing and machine learning meet — from EEG biomarkers of Alzheimer's
-    disease, depression and schizophrenia to motor-imagery BCIs for prosthetic
-    control. I enjoy taking ideas from the lab bench to working software and
+    Children's Hospital. My thesis focuses on the cognitive rehabilitation of
+    children following acquired brain injury using neurofeedback-based 3D games.
+    I enjoy taking ideas from the lab bench to working software and
     hardware that clinicians can use.
   interests:
     - Brain–Computer Interfaces
