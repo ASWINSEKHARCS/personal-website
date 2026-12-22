@@ -31,7 +31,7 @@ const ramp = (s, a, b) => smooth(clamp((s - a) / (b - a)));   // 0→1 as s goes
 const S = 150;                                                 // brain radius in world units
 const ELECTRODES = ['O1', 'P3', 'CP3', 'C3', 'FC3', 'F3', 'AF3', 'Fp1'];
 const VIEWS = [
-    { x: 0, y: 0, w: 330, h: 300 },
+    { x: 0, y: 10, w: 290, h: 245 },
     { x: 10, y: 45, w: 470, h: 480 },
     { x: 300, y: 10, w: 900, h: 540 },
     { x: 770, y: -40, w: 660, h: 400 },
@@ -48,6 +48,7 @@ const COMMANDS = [['RIGHT', 1], ['DOWN', 3], ['SELECT', 3], ['LEFT', 2], ['UP', 
 const FEEDBACK = [[1100, -120], [660, -400], [228, -8]];      // quadratic curve: start, control, end (eye)
 
 export function startBackdrop({ canvas, hero, anchors }) {
+    const visual = hero.querySelector('.hero-visual');
     const ctx = canvas.getContext('2d');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -90,7 +91,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
         stageTarget = Math.min(4, s);
         const hr = hero.getBoundingClientRect();
         heroOut = clamp(-hr.top / (hr.height * .7));
-        const base = mobile ? .5 : 1;
+        const base = 1;
         const behind = C === DARK ? .6 : .5;
         canvas.style.opacity = lerp(base, behind, heroOut).toFixed(3);
     }
@@ -113,7 +114,10 @@ export function startBackdrop({ canvas, hero, anchors }) {
         const a = VIEWS[i], b = VIEWS[i + 1];
         const v = { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) };
         // hero: the brain sits to the right of your portrait; afterwards the scene spans the page
-        const A = mobile ? { x: 0, y: 70, w: W, h: H * .42 } : { x: W * .55, y: 90, w: W * .42, h: H - 160 };
+        // hero: the brain fills the reserved .hero-visual box (right column on PC, above the name on phones)
+        const r = visual && visual.getBoundingClientRect();
+        const A = r && r.width > 40 ? { x: r.left, y: r.top, w: r.width, h: r.height }
+            : { x: W * .55, y: 90, w: W * .42, h: H - 160 };
         const B = mobile ? { x: 10, y: 80, w: W - 20, h: H - 160 } : { x: W * .06, y: 100, w: W * .88, h: H - 160 };
         const k = ramp(stage, 0, 1);
         const av = { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), w: lerp(A.w, B.w, k), h: lerp(A.h, B.h, k) };
@@ -213,14 +217,14 @@ export function startBackdrop({ canvas, hero, anchors }) {
     }
 
     /* ---------- brain ---------- */
-    let yaw = .6, pitch = .25, sway = 0;
+    let yaw = 1.2, pitch = .14, sway = 0;
     function drawBrain(t, dt, cam, intent, sHead, px) {
         sway += dt;
         const lock = ramp(stage, .15, .9);
-        let yFree = .55 + Math.sin(sway * .3) * .5, pFree = .22;
+        let yFree = 1.2 + Math.sin(sway * .35) * .22, pFree = .14 + Math.sin(sway * .23) * .05;
         if (pointer.in && stage < .6) {
-            yFree += (pointer.x / W - .6) * 1.4;
-            pFree += (pointer.y / H - .5) * .6;
+            yFree += (pointer.x / W - .6) * .6;
+            pFree += (pointer.y / H - .5) * .25;
         }
         const k = dt ? Math.min(1, dt * 4) : 1;
         yaw += (lerp(yFree, Math.PI / 2, lock) - yaw) * k;
@@ -248,19 +252,19 @@ export function startBackdrop({ canvas, hero, anchors }) {
             if (best >= 0 && bd < (180 * px) ** 2) brain.chain(t, best, true);
         }
 
-        const dim = lerp(1, .8, sHead) * (C.additive ? 1 : .75);
+        const dim = lerp(1, .8, sHead) * (C.additive ? 1 : 1.1);
         const waveAge = t - waveT;
         const wWx = (waveX - cam.ox) / cam.sc, wWy = (waveY - cam.oy) / cam.sc;
         if (C.additive) ctx.globalCompositeOperation = 'lighter';
         for (const p of P) {
-            let a = .16 + p.d * .32;
+            let a = (.3 + p.d * .5) * (p.ridge > 0 ? 1 + p.ridge * .6 : 1 + p.ridge * .45);
             if (p.motor) a += intent * .9;
             if (waveAge < 1.4) {
                 const dd = Math.hypot(p.wx - wWx, p.wy - wWy);
                 a += Math.exp(-(((dd - waveAge * 260) / 26) ** 2)) * .9;
             }
             const col = p.motor && intent > .15 ? C.action : (p.cb ? C.decode : (p.d > .55 ? C.neural : C.neural2));
-            const r = (.9 + p.d * 1.5) * px * 1.25;
+            const r = (1 + p.d * 1.4 + Math.max(0, p.ridge) * .5) * px * 1.15;
             ctx.fillStyle = rgba(col, Math.min(1, a * dim));
             ctx.fillRect(p.wx - r / 2, p.wy - r / 2, r, r);
         }
@@ -644,10 +648,11 @@ export function startBackdrop({ canvas, hero, anchors }) {
 function makeBrain() {
     const rnd = mulberry32(5);
     const P = [];
-    for (let n = 0; n < 2300; n++) {
+    for (let n = 0; n < 3600; n++) {
         const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u);
         let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
-        const fold = 1 + .05 * Math.sin(11 * th + 3 * u) * Math.sin(9 * u + 2 * th);
+        const ridge = Math.sin(11 * th + 3 * u) * Math.sin(9 * u + 2 * th);
+        const fold = 1 + .06 * ridge;
         const depth = rnd() < .9 ? 1 : .6 + rnd() * .35;
         x *= .68 * fold * depth; y *= .6 * fold * depth; z *= .95 * fold * depth;
         if (y < -.28) y = -.28 + (y + .28) * .45;
@@ -656,7 +661,7 @@ function makeBrain() {
         if (z < -.55 && y < -.1) y = -.1 + (y + .1) * .5;
         x += Math.sign(x || 1) * .05;
         if (Math.abs(x) < .07) continue;
-        P.push({ x, y, z, motor: z > 0 && z < .3 && y > .05 });
+        P.push({ x, y, z, ridge, motor: z > 0 && z < .3 && y > .05 });
     }
     for (let n = 0; n < 380; n++) {
         const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u);
@@ -666,7 +671,7 @@ function makeBrain() {
         const a = rnd() * 6.283, h = rnd();
         P.push({ x: Math.cos(a) * .09, y: -.45 - h * .5, z: -.25 + Math.sin(a) * .09 - h * .1, cb: true });
     }
-    P.forEach(p => { p.wx = 0; p.wy = 0; p.d = .5; });
+    P.forEach(p => { p.wx = 0; p.wy = 0; p.d = .5; p.ridge = p.ridge || 0; });
 
     const nb = P.map((p, i) => {
         const near = [];

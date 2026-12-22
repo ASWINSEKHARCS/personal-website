@@ -494,46 +494,13 @@ main,
 .hero-grid {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
     align-items: center;
 }
 
-.hero-id {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: clamp(28px, 3.2vw, 44px);
-    align-items: center;
-}
-
-.hero-portrait {
-    margin: 0;
-    position: relative;
-    width: clamp(200px, 17vw, 250px);
-    aspect-ratio: 4 / 5;
-    border-radius: 22px;
-    padding: 3px;
-    background: linear-gradient(150deg, #67e8f9, #a78bfa 55%, #fbbf24);
-    box-shadow: 0 30px 60px -24px rgba(8, 145, 178, .45);
-}
-
-.hero-portrait::after {
-    content: "";
-    position: absolute;
-    inset: -14px;
-    border-radius: 30px;
-    border: 1px solid var(--line-strong);
-    opacity: .6;
-    pointer-events: none;
-}
-
-.hero-portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 18%;
-    border-radius: 19px;
-    background: var(--surface);
+.hero-text {
+    max-width: 620px;
 }
 
 .eyebrow {
@@ -571,14 +538,14 @@ main,
 .hero h1 {
     font-family: var(--serif);
     font-weight: 500;
-    font-size: clamp(40px, 4.6vw, 66px);
-    line-height: 1.02;
-    letter-spacing: -.025em;
-    margin: 18px 0 12px;
+    font-size: clamp(44px, 5.6vw, 80px);
+    line-height: 1;
+    letter-spacing: -.03em;
+    margin: 20px 0 18px;
 }
 
 .hero-role {
-    font-size: clamp(16px, 1.4vw, 19px);
+    font-size: clamp(17px, 1.5vw, 21px);
     font-weight: 500;
     color: var(--accent-ink);
 }
@@ -596,9 +563,9 @@ main,
 }
 
 .hero-tagline {
-    margin-top: 16px;
-    max-width: 46ch;
-    font-size: clamp(15px, 1.2vw, 16.5px);
+    margin-top: 20px;
+    max-width: 50ch;
+    font-size: clamp(15.5px, 1.25vw, 17.5px);
     line-height: 1.6;
     color: var(--ink-2);
 }
@@ -607,7 +574,7 @@ main,
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 24px;
+    margin-top: 30px;
 }
 
 .socials {
@@ -642,44 +609,8 @@ main,
 /* right column: reserved space where the canvas draws the brain */
 .hero-visual {
     position: relative;
-    align-self: stretch;
-    min-height: 420px;
-}
-
-.hv-tag,
-.hv-hint {
-    position: absolute;
-    font: 500 11px/1 var(--mono);
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--muted);
-}
-
-.hv-tag {
-    top: 0;
-    right: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.hv-tag::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #f43f5e;
-    animation: pulse 1.8s infinite;
-}
-
-.hv-hint {
-    bottom: 0;
-    left: 50%;
-    translate: -50% 0;
-    white-space: nowrap;
-    text-transform: none;
-    letter-spacing: 0;
-    opacity: .8;
+    height: min(660px, calc(100svh - var(--nav-h) - 90px));
+    min-height: 400px;
 }
 
 .hero-cue {
@@ -739,33 +670,44 @@ main,
 }
 
 
+/* tablets & phones: brain on top, name and details underneath */
 @media (max-width: 1080px) {
+    .hero {
+        padding-top: calc(var(--nav-h) + 12px);
+    }
+
     .hero-grid {
         grid-template-columns: 1fr;
+        gap: 8px;
     }
 
     .hero-visual {
-        display: none;
+        order: -1;
+        height: clamp(260px, 42svh, 440px);
+        min-height: 0;
+    }
+
+    .hero-text {
+        max-width: 680px;
     }
 }
 
 @media (max-width: 760px) {
     .hero {
-        padding-top: calc(var(--nav-h) + 24px);
         align-items: flex-start;
     }
 
-    .hero-id {
-        grid-template-columns: 1fr;
-        gap: 26px;
-    }
-
-    .hero-portrait {
-        width: min(220px, 62vw);
+    .hero-visual {
+        height: clamp(240px, 38svh, 340px);
     }
 
     .hero h1 {
-        margin-top: 14px;
+        margin: 16px 0 14px;
+    }
+
+    .hero-actions .btn {
+        flex: 1 1 auto;
+        justify-content: center;
     }
 
     .hero-cue {
@@ -775,8 +717,7 @@ main,
 
 @media (prefers-reduced-motion: reduce) {
     .hero-cue .mouse::after,
-    .status-dot,
-    .hv-tag::before {
+    .status-dot {
         animation: none;
     }
 }

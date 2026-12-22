@@ -175,7 +175,6 @@ function renderHero(d) {
 
     const intro = `
       <div class="hero-id">
-        ${p.photo ? `<figure class="hero-portrait"><img src="${esc(p.photo)}" alt="Portrait of ${esc(p.name)}" width="984" height="1310" fetchpriority="high"></figure>` : ''}
         <div class="hero-text">
           ${p.available ? `<div class="eyebrow"><span class="status-dot"></span>${esc(p.available_text || 'Available')}</div>` : ''}
           <h1>${esc(p.name).replace(/ (?=\S{1,2}(\s|$))/g, '\u00a0')}</h1>
@@ -195,10 +194,7 @@ function renderHero(d) {
     return `<section class="hero" id="top">
       <div class="container hero-grid">
         ${intro}
-        <div class="hero-visual" aria-hidden="true">
-          <span class="hv-tag">Live · neural activity</span>
-          <span class="hv-hint">Move your cursor over the brain · click to stimulate</span>
-        </div>
+        <div class="hero-visual" aria-hidden="true"></div>
       </div>
       <a class="hero-cue" href="#about" aria-label="Scroll to about"><span class="mouse"></span></a>
     </section>`;
