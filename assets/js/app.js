@@ -545,7 +545,7 @@ function renderAwards(d, n, alt) {
     const a = list(d.awards);
     if (!a.length) return '';
     return section('awards', alt, `
-      ${head(n, 'Recognition', 'Honours & awards')}
+      ${head(n, '', 'Honours & Awards')}
       <div class="awards">${a.map((x, i) => `
         <article class="card award reveal" style="--d:${(i % 3) * .06}s">
           <div class="award-top"><span class="kind">${awardIcon(x.kind)} ${esc(x.kind || 'Award')}</span><span class="period">${esc(x.date)}</span></div>
