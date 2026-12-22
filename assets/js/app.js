@@ -670,7 +670,7 @@ function renderContact(d, n, alt) {
           ${list(c.topics).length ? `<ul class="ct-topics">${list(c.topics).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
           <dl class="ct-meta">
             ${p.location ? `<div><dt>Based in</dt><dd>${esc(p.location)}</dd></div>` : ''}
-            ${orgs.length ? `<div><dt>Affiliations</dt><dd>${orgs.map(esc).join('<br>')}</dd></div>` : ''}
+            ${orgs.length ? `<div><dt>Affiliations</dt><dd>${orgs.map(esc).join(' &amp;<br>')}</dd></div>` : ''}
           </dl>
         </div>
         <div class="ct-links">
