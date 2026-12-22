@@ -230,14 +230,28 @@ function renderAbout(d, n, alt) {
         const v = s.auto ? autoStat(s.auto, d) : s.value;
         return `<div class="stat" style="--sc:${statColors[i % statColors.length]}"><div class="stat-value" data-count="${esc(v)}">${esc(v)}</div><div class="stat-label">${esc(s.label)}</div></div>`;
     }).join('');
-    const positions = list(d.positions).map(x => `
-      <article class="card position">
-        <div class="position-top"><h3>${esc(x.title)}</h3><span class="period">${esc(x.period)}</span></div>
-        <p class="org">${esc(x.org)}</p>
-        ${x.detail ? `<p class="detail">${md(x.detail)}</p>` : ''}
-        ${list(x.people).length ? `<div class="people">${list(x.people).map(pp =>
-        `<div><span>${esc(pp.label)}:</span> ${pp.url ? `<a href="${esc(safeUrl(pp.url))}" target="_blank" rel="noopener">${esc(pp.name)}</a>` : esc(pp.name)}</div>`).join('')}</div>` : ''}
-      </article>`).join('');
+    // current appointments: badge from "(SIT)" style abbreviations, names split on "&"
+    const positions = list(d.positions).map(x => {
+        const org = String(x.org || '');
+        const abbr = (org.match(/\(([^)]+)\)/) || [])[1] || org.split(/\s+/).filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 4);
+        const people = list(x.people).map(pp => {
+            const names = String(pp.name || '').split(/\s*&\s*/).filter(Boolean);
+            const shown = names.map((nm, k) => k === 0 && pp.url
+                ? `<a href="${esc(safeUrl(pp.url))}" target="_blank" rel="noopener">${esc(nm)}</a>` : `<span>${esc(nm)}</span>`).join('');
+            return `<div class="appt-person"><dt>${esc(pp.label)}</dt><dd>${shown}</dd></div>`;
+        }).join('');
+        return `
+      <article class="card appt">
+        <header class="appt-head">
+          <span class="appt-badge" aria-hidden="true">${esc(abbr)}</span>
+          <span class="appt-when"><span class="appt-live"></span>${esc(x.period)}</span>
+        </header>
+        <h4 class="appt-role">${esc(x.title)}</h4>
+        <p class="appt-org">${esc(org.replace(/\s*\([^)]*\)\s*/g, ' ').trim())}</p>
+        ${x.detail ? `<p class="appt-detail">${md(x.detail)}</p>` : ''}
+        ${people ? `<dl class="appt-people">${people}</dl>` : ''}
+      </article>`;
+    }).join('');
     const links = [
         ['mail', L.email && `mailto:${L.email}`, 'Email'],
         ['scholar', L.scholar, 'Google Scholar'],
@@ -269,7 +283,10 @@ function renderAbout(d, n, alt) {
             </div>` : `<div class="chips">${list(p.interests).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>`}
           </div>
           ${stats ? `<div class="about-stats reveal">${stats}</div>` : ''}
-          <div class="positions reveal">${positions}</div>
+          ${positions ? `<div class="appts reveal">
+            <h3 class="appts-h">Current appointments</h3>
+            <div class="appts-grid">${positions}</div>
+          </div>` : ''}
         </div>
       </div>
       ${exp.length ? `<h3 class="sub-h reveal">Research experience</h3>
