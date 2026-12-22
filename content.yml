@@ -492,7 +492,7 @@ education:                             # logo: optional; schools without one sho
     school: St John's Model HSS
     place: Kerala, India
     period: 2018 – 2020
-    detail: Central Sector Scholarship recipient (>96%)
+    detail: ">96%"
     logo: assets/img/labs/st-johns.webp
   - degree: Secondary School (CBSE)
     school: Lourdes Mount Public School
