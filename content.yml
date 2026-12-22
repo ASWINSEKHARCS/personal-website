@@ -16,7 +16,7 @@
 profile:
   name: Aswin Sekhar C S
   short_name: Aswin                    # used in the browser tab and footer
-  role: Doctoral Researcher · Brain–Computer Interfaces
+  role: Doctoral Researcher · Research Officer
   hero_focus:                           # research areas listed under your role on the first screen
     - Brain–Computer Interfaces
     - Generative AI for Biomedical Signals

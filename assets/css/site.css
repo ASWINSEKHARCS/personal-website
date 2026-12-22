@@ -483,8 +483,8 @@ main,
 
 .hero {
     position: relative;
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: calc(100vh / var(--z, 1));
+    min-height: calc(100svh / var(--z, 1));
     margin-top: calc(-1 * var(--nav-h));
     padding: calc(var(--nav-h) + 40px) 0 72px;
     display: flex;
@@ -538,7 +538,7 @@ main,
 .hero h1 {
     font-family: var(--serif);
     font-weight: 500;
-    font-size: clamp(44px, 5.6vw, 80px);
+    font-size: clamp(38px, min(5.6vw, 9.5vh) / var(--z, 1), 80px);
     line-height: 1;
     letter-spacing: -.03em;
     margin: 20px 0 18px;
@@ -572,10 +572,10 @@ main,
 
 .hero-focus {
     list-style: none;
-    margin: 26px 0 0;
+    margin: clamp(16px, 3vh, 26px) 0 0;
     padding: 0;
     display: grid;
-    gap: 11px;
+    gap: clamp(6px, 1.3vh, 11px);
 }
 
 .hero-focus li {
@@ -601,7 +601,7 @@ main,
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 34px;
+    margin-top: clamp(20px, 4vh, 34px);
 }
 
 .socials {
@@ -636,7 +636,7 @@ main,
 /* right column: reserved space where the canvas draws the brain */
 .hero-visual {
     position: relative;
-    height: min(660px, calc(100svh - var(--nav-h) - 90px));
+    height: min(660px, calc(100svh / var(--z, 1) - var(--nav-h) - 90px));
     min-height: 400px;
 }
 
@@ -697,8 +697,9 @@ main,
 }
 
 
-/* tablets & phones: brain on top, name and details underneath */
-@media (max-width: 1080px) {
+/* phones & portrait tablets: brain on top, name and details underneath
+   (landscape tablets and short laptop screens keep the side-by-side layout) */
+@media (max-width: 760px), (max-width: 1080px) and (orientation: portrait) {
     .hero {
         padding-top: calc(var(--nav-h) + 12px);
     }
@@ -1880,8 +1881,19 @@ main,
     background: var(--surface-2);
 }
 
+.contact-card > *,
+.contact-actions > * {
+    min-width: 0;
+}
+
+.contact-actions .btn {
+    white-space: normal;
+    text-align: center;
+}
+
 .email-row a {
     flex: 1;
+    min-width: 0;
     font: 14.5px var(--mono);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2151,6 +2163,66 @@ main,
     background: color-mix(in srgb, var(--surface) 70%, transparent);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
+}
+
+/* ---------- adaptive sizing for the window it is opened in ----------
+   Large monitors scale the whole layout up proportionally (instead of a
+   small island in the middle); short screens tighten the hero spacing. */
+.nav,
+main,
+.footer {
+    zoom: var(--z, 1);
+}
+
+@media (min-width: 1680px) {
+    :root {
+        --z: 1.12;
+    }
+}
+
+@media (min-width: 2000px) {
+    :root {
+        --z: 1.3;
+    }
+}
+
+@media (min-width: 2500px) {
+    :root {
+        --z: 1.55;
+    }
+}
+
+@media (min-width: 3400px) {
+    :root {
+        --z: 2;
+    }
+}
+
+@media (max-height: 720px) and (min-width: 761px) {
+    .hero {
+        padding-top: calc(var(--nav-h) + 16px);
+        padding-bottom: 48px;
+    }
+
+    .hero-cue {
+        display: none;
+    }
+
+    .hero-visual {
+        min-height: 0;
+        height: calc(100svh / var(--z, 1) - var(--nav-h) - 64px);
+    }
+}
+
+@media (max-width: 380px) {
+    .container {
+        width: calc(100% - 32px);
+    }
+
+    .hero-actions .btn {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
 }
 
 /* ---------- print (handy as a quick CV) ---------- */
