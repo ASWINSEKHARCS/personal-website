@@ -522,11 +522,6 @@ skills:
 contact:
   heading: Connect
   text: Open to research collaborations, clinical partnerships and speaking invitations.
-  topics:                                # shown as tags under the text
-    - Brain–computer interfaces
-    - EEG analytics
-    - Clinical collaborations
-    - Speaking opportunities
 
 # ---------------------------------------------------------------------
 #  SITE SETTINGS
