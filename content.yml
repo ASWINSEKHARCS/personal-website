@@ -160,7 +160,7 @@ projects:
       - Built a precise, user-friendly diagnostic tool to aid neurologists and psychiatrists in the early detection of these conditions.
       - Guided by Dr. Subha DP, Biomedical Signal Processing Laboratory, Department of Electrical & Electronics Engineering, NIT Calicut.
       - In collaboration with the Psychiatry Department, Government Medical College, Kozhikode.
-      - Published at IEEE INDISCON 2023 and granted Indian Patent No. 571912.
+      - Published at IEEE INDISCON 2023 and granted Indian Patent No. 571,912.
     tags: [Deep Learning, EEG, LSTM, Clinical Psychiatry]
 
   - id: alzheimers
@@ -337,7 +337,7 @@ software:
       Standalone application that automates EEG analysis to classify patients
       as Schizophrenia, Major Depressive Disorder or healthy controls.
     org: NIT Calicut
-    badge: Indian Patent No. 571912
+    badge: Indian Patent No. 571,912
     link: ""
   - name: Feature Analyzer
     kind: Time-series analysis software

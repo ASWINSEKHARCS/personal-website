@@ -307,7 +307,7 @@ function renderAbout(d, n, alt) {
             <h3>${esc(p.name)}</h3>
             <p class="profile-role">${esc(p.role)}</p>
             ${p.location ? `<p class="profile-loc">${esc(p.location)}</p>` : ''}
-            <div class="profile-links">${links}${L.cv ? `<a class="cv-link" href="${esc(safeUrl(L.cv))}" target="_blank" rel="noopener">${I.cv} CV</a>` : ''}</div>
+            <div class="profile-links">${links}${L.cv ? `<a class="cv-link" href="${esc(encodeURI(safeUrl(L.cv)))}" download="${esc(String(L.cv).split('/').pop())}">${I.cv} CV</a>` : ''}</div>
           </figcaption>
         </figure>
         <div class="about-main">
@@ -685,7 +685,12 @@ function renderContact(d, n, alt) {
           ${L.orcid ? tile(L.orcid, I.orcid, 'ORCID', 'Researcher ID') : ''}
           ${L.researchgate ? tile(L.researchgate, I.researchgate, 'ResearchGate', 'Papers & projects') : ''}
           ${L.github ? tile(L.github, I.github, 'GitHub', 'Code & software') : ''}
-          ${L.cv ? tile(L.cv, I.cv, 'Curriculum vitae', 'Download PDF') : ''}
+          ${L.cv ? `
+          <a class="ct-tile" href="${esc(encodeURI(safeUrl(L.cv)))}" download="${esc(String(L.cv).split('/').pop())}">
+            <span class="ct-ico">${I.cv}</span>
+            <span class="ct-txt"><strong>Curriculum vitae</strong><small>Download PDF</small></span>
+            <span class="ct-go" aria-hidden="true">${I.down}</span>
+          </a>` : ''}
           ${L.email ? `<a class="btn btn-primary ct-send" href="mailto:${esc(L.email)}">${I.send} Send an email</a>` : ''}
         </div>
       </div>
