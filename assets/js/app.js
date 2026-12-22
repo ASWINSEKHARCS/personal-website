@@ -448,7 +448,7 @@ function renderPublications(d, n, alt) {
     const plural = t => ({ 'Journal Article': 'Journals', 'Conference Paper': 'Conferences', 'Patent': 'Patents', 'Preprint': 'Preprints' }[t] || t);
 
     return section('publications', alt, `
-      ${head(n, 'Publications', 'Papers & patents', 'Refreshed automatically from Google Scholar. Your name is shown in bold.')}
+      ${head(n, '', 'Research Publications', 'Refreshed automatically from Google Scholar. Your name is shown in bold.')}
       <div class="pub-toolbar reveal">
         <label class="search">
           ${I.search}
