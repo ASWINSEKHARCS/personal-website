@@ -501,7 +501,7 @@ site:
   # moving lines up or down.
   sections:
     about: true
-    research: true
+    research: false                    # projects section hidden (project data kept below)
     publications: true
     software: true
     awards: true

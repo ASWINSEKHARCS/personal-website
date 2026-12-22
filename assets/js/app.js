@@ -52,7 +52,8 @@ async function boot() {
     const enabled = sectionOrder(data);
     let html = renderHero(data);
     // a text-free "scene break" before each key section lets the BCI animation show in full
-    const SCENES = ['about', 'research', 'publications', 'software'];
+    // (the first four sections, so all four animation stages stay reachable)
+    const SCENES = enabled.slice(0, 4);
     enabled.forEach((key, i) => {
         if (SCENES.includes(key)) html += `<div class="scene-break" data-scene="${key}" aria-hidden="true"></div>`;
         html += SECTIONS[key].render(data, i + 1, i % 2 === 1);
@@ -176,7 +177,9 @@ function renderHero(d) {
             <ul class="hf-roll">${focus.map((f, i) => `<li${i === 0 ? ' class="on"' : ''}>${esc(f)}</li>`).join('')}</ul>
           </div>` : ''}
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#research">View research ${I.arrow}</a>
+            ${d.site?.sections?.research === false
+                ? `<a class="btn btn-primary" href="#about">About me ${I.arrow}</a>`
+                : `<a class="btn btn-primary" href="#research">View research ${I.arrow}</a>`}
             <a class="btn" href="#publications">Publications</a>
           </div>
         </div>
