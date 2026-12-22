@@ -1,609 +1,754 @@
-// Interactive "neural lab" hero.
-// One shared state drives three linked views:
-//   • a live multi-channel EEG panel with BCI modes and band-power bars
-//   • a 3D point-cloud brain (drag to rotate, click to evoke a response)
-//   • an EEG headset drawn on the portrait whose electrodes pulse with their channel
+// Page-wide BCI backdrop.
+// A fixed canvas behind the whole site that evolves as you scroll through
+// the main sections:
+//   hero          → stage 0  interactive brain with neuronal firing
+//   about         → stage 1  brain settles into a head; EEG cap appears
+//   research      → stage 2  signal acquisition: cables → amplifier → EEG
+//   publications  → stage 3  decoding: filter → neural network → command
+//   software ...  → stage 4  closed loop: a BCI application responds and
+//                            feedback returns to the user
+// Everything is drawn in "world" coordinates; a camera glides between
+// per-stage views. Colours follow the light / dark theme.
 
-const CH = [
-    { id: 'T7', name: 'Left temporal', region: 'temporal', hemi: -1, color: '#5eead4' },
-    { id: 'C5', name: 'Left motor (lateral)', region: 'motor', hemi: -1, color: '#38bdf8' },
-    { id: 'C3', name: 'Left motor cortex — right hand', region: 'motor', hemi: -1, color: '#818cf8' },
-    { id: 'Cz', name: 'Vertex — midline motor', region: 'motor', hemi: 0, color: '#c084fc' },
-    { id: 'C4', name: 'Right motor cortex — left hand', region: 'motor', hemi: 1, color: '#e879f9' },
-    { id: 'C6', name: 'Right motor (lateral)', region: 'motor', hemi: 1, color: '#f472b6' },
-    { id: 'T8', name: 'Right temporal', region: 'temporal', hemi: 1, color: '#fb923c' },
-];
-
-const REGIONS = {
-    frontal: { label: 'Frontal', color: '#22d3ee' },
-    motor: { label: 'Motor', color: '#a78bfa' },
-    parietal: { label: 'Parietal', color: '#f472b6' },
-    temporal: { label: 'Temporal', color: '#34d399' },
-    occipital: { label: 'Occipital', color: '#fb923c' },
-    cerebellum: { label: 'Cerebellum', color: '#facc15' },
+const DARK = {
+    neural: [103, 232, 249], neural2: [94, 234, 212], decode: [167, 139, 250], action: [251, 191, 36],
+    ink: [226, 232, 240], muted: [148, 163, 184], bg: [5, 8, 15], panel: '#111a2b', panel2: '#0c1424',
+    spark: [255, 255, 255], grid: 'rgba(148,163,184,.05)', glow: 'rgba(34, 64, 92, .35)', additive: true,
 };
-
-const BANDS = [
-    { k: 'δ', hz: 2, color: '#38bdf8' },
-    { k: 'θ', hz: 6, color: '#818cf8' },
-    { k: 'α', hz: 10, color: '#5eead4' },
-    { k: 'β', hz: 20, color: '#f472b6' },
-    { k: 'γ', hz: 38, color: '#fb923c' },
-];
-
-const MODES = {
-    rest: {
-        label: 'Relaxed', sub: 'α', color: '#5eead4',
-        bands: [.35, .35, 1, .2, .06],
-        regions: { occipital: .95, parietal: .45, frontal: .15, motor: .25, temporal: .25, cerebellum: .2 },
-        text: 'Eyes-closed rest — strong <b>alpha (8–12 Hz)</b> rhythm from posterior cortex.',
-    },
-    focus: {
-        label: 'Focused', sub: 'β', color: '#f472b6',
-        bands: [.2, .3, .25, .9, .32],
-        regions: { frontal: .95, parietal: .55, motor: .35, temporal: .3, occipital: .25, cerebellum: .25 },
-        text: 'Focused attention — <b>beta</b> activity rises over frontal regions as alpha drops.',
-    },
-    motor: {
-        label: 'Motor imagery', sub: 'μ', color: '#818cf8',
-        bands: [.3, .3, .9, .45, .1],
-        regions: { motor: .2, motorL: 1, frontal: .35, parietal: .3, temporal: .2, occipital: .2, cerebellum: .55 },
-        erd: { C3: .12, C5: .4 },
-        text: 'Decoded: <b>right-hand motor imagery</b> — μ-rhythm desynchronisation at C3.',
-    },
-    p300: {
-        label: 'Stimulus', sub: 'P300', color: '#fb923c',
-        bands: [.45, .4, .55, .3, .1],
-        regions: { parietal: .7, occipital: .6, frontal: .3, motor: .3, temporal: .3, cerebellum: .2 },
-        text: 'Stimulus-locked <b>P300</b> — a positive deflection ~300 ms after each flash.',
-    },
+const LIGHT = {
+    neural: [8, 145, 178], neural2: [13, 148, 136], decode: [124, 58, 237], action: [217, 119, 6],
+    ink: [30, 41, 59], muted: [100, 116, 139], bg: [247, 246, 242], panel: '#ffffff', panel2: '#f1f5f9',
+    spark: [15, 23, 42], grid: 'rgba(100,116,139,.07)', glow: 'rgba(14, 116, 144, .08)', additive: false,
 };
-const MODE_KEYS = Object.keys(MODES);
+let C = DARK;
 
-export function startHero(root, opts = {}) {
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = t => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const ramp = (s, a, b) => smooth(clamp((s - a) / (b - a)));   // 0→1 as s goes a→b
+
+const S = 150;                                                 // brain radius in world units
+const ELECTRODES = ['O1', 'P3', 'CP3', 'C3', 'FC3', 'F3', 'AF3', 'Fp1'];
+const VIEWS = [
+    { x: 0, y: 0, w: 330, h: 300 },
+    { x: 10, y: 45, w: 470, h: 480 },
+    { x: 300, y: 10, w: 900, h: 540 },
+    { x: 770, y: -40, w: 660, h: 400 },
+    { x: 560, y: -20, w: 1600, h: 600 },
+];
+const AMP = { x: 378, y: -40, w: 124, h: 76 };
+const TRACE = { x0: 476, x1: 660, y0: -100, y1: 20 };
+const FILTER = { x: 700, y: -40, w: 64, h: 52 };
+const NN = [{ x: 790, n: 6 }, { x: 845, n: 5 }, { x: 900, n: 3 }];
+const OUT = { x: 990, y: -40, w: 118, h: 44 };
+const APP = { x: 1180, y: -40, w: 200, h: 136 };
+const APPS = ['Speller', 'Cursor', 'Smart home', 'Neurofeedback'];
+const COMMANDS = [['RIGHT', 1], ['DOWN', 3], ['SELECT', 3], ['LEFT', 2], ['UP', 0], ['SELECT', 0]];
+const FEEDBACK = [[1100, -120], [660, -400], [228, -8]];      // quadratic curve: start, control, end (eye)
+
+export function startBackdrop({ canvas, hero, anchors }) {
+    const ctx = canvas.getContext('2d');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const S = {
-        mode: 'rest',
-        auto: !reduced,
-        lastSwitch: 0,
-        bands: [...MODES.rest.bands],          // smoothed band weights
-        erd: Object.fromEntries(CH.map(c => [c.id, 1])),
-        regionAct: {},                          // smoothed region activations
-        hoverCh: null,
-        hoverRegion: null,
-        events: [],                             // evoked responses (time in s)
-        conf: .9,
-    };
-    Object.keys(REGIONS).forEach(k => (S.regionAct[k] = .3));
-    S.regionAct.motorL = .3; S.regionAct.motorR = .3;
 
-    const sig = initSignals(root.querySelector('#sig-canvas'), S);
-    const brain = initBrain(root.querySelector('#brain-canvas'), S);
-    const head = initHeadset(root.querySelector('#portrait-stage'), S, opts.head);
-    const bands = initBands(root.querySelector('#bands'));
-    const readout = root.querySelector('#readout');
-    const confBar = root.querySelector('#conf-bar');
-    const confNum = root.querySelector('#conf-num');
+    let W = 0, H = 0, dpr = 1, mobile = false;
+    let stage = 0, stageTarget = 0, heroOut = 0;
+    let pointer = { x: -1, y: -1, in: false };
+    let lastT = performance.now() / 1000;
+    let cycleStart = lastT, cmdIdx = -1, shownCmd = 'READY', conf = .93;
+    let cursor = 0, cursorX = 0, cursorY = 0, selectT = -9, selected = null;
+    let waveT = -9, waveX = 0, waveY = 0;
 
-    // ---- modes ----
-    const modeBtns = [...root.querySelectorAll('[data-mode]')];
-    function setMode(m, user) {
-        S.mode = m;
-        S.lastSwitch = performance.now() / 1000;
-        if (user) S.auto = false;
-        modeBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
-        readout.innerHTML = MODES[m].text;
-        if (m === 'p300') fireEvent();
+    const brain = makeBrain();
+    const head = makeHead();
+    const sig = makeSignals();
+
+    function isDark() {
+        const t = document.documentElement.getAttribute('data-theme');
+        if (t === 'dark') return true;
+        if (t === 'light') return false;
+        return matchMedia('(prefers-color-scheme: dark)').matches;
     }
-    modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
 
-    function fireEvent() {
-        S.events.push(performance.now() / 1000);
-        if (S.events.length > 6) S.events.shift();
-        brain.burst();
+    /* ---------- sizing & scroll ---------- */
+    function resize() {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        W = innerWidth; H = innerHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        mobile = W < 760;
+        readScroll();
+        draw(performance.now() / 1000, 0);
     }
-    S.fireEvent = fireEvent;
 
-    // ---- region chips ----
-    root.querySelectorAll('[data-region]').forEach(el => {
-        el.addEventListener('mouseenter', () => { S.hoverRegion = el.dataset.region; });
-        el.addEventListener('mouseleave', () => { S.hoverRegion = null; });
-        el.addEventListener('click', () => { S.hoverRegion = el.dataset.region; brain.burst(el.dataset.region); S.auto = false; });
+    // Each anchor section moves the story one stage forward as it scrolls into view.
+    function readScroll() {
+        let s = 0;
+        anchors.forEach(el => {
+            const top = el.getBoundingClientRect().top;
+            s += clamp((H * .8 - top) / (H * .55));
+        });
+        stageTarget = Math.min(4, s);
+        const hr = hero.getBoundingClientRect();
+        heroOut = clamp(-hr.top / (hr.height * .7));
+        const base = mobile ? .5 : 1;
+        const behind = C === DARK ? .6 : .5;
+        canvas.style.opacity = lerp(base, behind, heroOut).toFixed(3);
+    }
+    addEventListener('scroll', readScroll, { passive: true });
+    addEventListener('resize', resize);
+
+    /* ---------- pointer (canvas sits behind the page, so listen on window) ---------- */
+    addEventListener('pointermove', e => { pointer = { x: e.clientX, y: e.clientY, in: true }; }, { passive: true });
+    document.addEventListener('pointerleave', () => { pointer.in = false; });
+    hero.addEventListener('click', e => {
+        if (e.target.closest('a, button, img')) return;
+        waveT = performance.now() / 1000;
+        waveX = e.clientX; waveY = e.clientY;
     });
 
-    // ---- background spotlight ----
-    const stage = root.querySelector('.hero-stage');
-    stage.addEventListener('pointermove', e => {
-        const r = stage.getBoundingClientRect();
-        stage.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        stage.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
+    /* ---------- camera ---------- */
+    function camera() {
+        const i = Math.floor(clamp(stage, 0, 3.9999));
+        const t = smooth(stage - i);
+        const a = VIEWS[i], b = VIEWS[i + 1];
+        const v = { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) };
+        // hero: the brain sits to the right of your portrait; afterwards the scene spans the page
+        const A = mobile ? { x: 0, y: 70, w: W, h: H * .42 } : { x: W * .55, y: 90, w: W * .42, h: H - 160 };
+        const B = mobile ? { x: 10, y: 80, w: W - 20, h: H - 160 } : { x: W * .06, y: 100, w: W * .88, h: H - 160 };
+        const k = ramp(stage, 0, 1);
+        const av = { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k), w: lerp(A.w, B.w, k), h: lerp(A.h, B.h, k) };
+        const sc = Math.min(av.w / v.w, av.h / v.h);
+        return { sc, ox: av.x + av.w / 2 - v.x * sc, oy: av.y + av.h / 2 - v.y * sc };
+    }
 
-    // ---- main loop ----
-    let running = false, raf = 0, last = performance.now() / 1000, visible = true;
-    function frame(nowMs) {
-        const now = nowMs / 1000;
-        const dt = Math.min(.05, now - last);
-        last = now;
-        update(now, dt);
-        sig.draw(now, dt);
-        brain.draw(now, dt);
-        head.draw(now);
-        bands.draw(S);
+    /* ---------- loop ---------- */
+    let raf = 0, running = false;
+    function frame(ms) {
+        const t = ms / 1000, dt = Math.min(.05, t - lastT);
+        lastT = t;
+        stage += (stageTarget - stage) * Math.min(1, dt * 5);
+        draw(t, dt);
         if (running) raf = requestAnimationFrame(frame);
     }
-
-    function update(now, dt) {
-        const M = MODES[S.mode];
-        // autoplay through modes until the visitor interacts
-        if (S.auto && now - S.lastSwitch > 6) {
-            setMode(MODE_KEYS[(MODE_KEYS.indexOf(S.mode) + 1) % MODE_KEYS.length]);
-        }
-        if (S.mode === 'p300' && now - (S.events[S.events.length - 1] || 0) > 1.4) fireEvent();
-
-        const k = 1 - Math.pow(.02, dt);      // smoothing
-        S.bands = S.bands.map((v, i) => v + (M.bands[i] - v) * k);
-        CH.forEach(c => { S.erd[c.id] += (((M.erd || {})[c.id] ?? 1) - S.erd[c.id]) * k; });
-        const target = { ...M.regions };
-        if (target.motorL === undefined) target.motorL = target.motor;
-        if (target.motorR === undefined) target.motorR = target.motor;
-        if (S.hoverRegion) {
-            target[S.hoverRegion] = 1;
-            if (S.hoverRegion === 'motor') target.motorL = target.motorR = 1;
-        }
-        if (S.hoverCh) {
-            const c = CH.find(x => x.id === S.hoverCh);
-            if (c.region === 'motor') {
-                if (c.hemi <= 0) target.motorL = 1;
-                if (c.hemi >= 0) target.motorR = 1;
-            } else target[c.region] = 1;
-        }
-        for (const r in S.regionAct) S.regionAct[r] += ((target[r] ?? .2) - S.regionAct[r]) * k;
-        S.conf += ((.86 + .1 * Math.sin(now * .7) + (Math.random() - .5) * .03) - S.conf) * .05;
-        confBar.style.width = `${Math.round(S.conf * 100)}%`;
-        if (confNum) confNum.textContent = `${Math.round(S.conf * 100)}%`;
-    }
-
     function start() {
-        if (running || !visible || document.hidden) return;
-        if (reduced) { frame(performance.now()); return; }
-        running = true;
-        last = performance.now() / 1000;
+        if (running || document.hidden || reduced) return;
+        running = true; lastT = performance.now() / 1000;
         raf = requestAnimationFrame(frame);
     }
     function stop() { running = false; cancelAnimationFrame(raf); }
-
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(stage);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-    const ro = new ResizeObserver(() => { sig.resize(); brain.resize(); head.layout(); if (!running) frame(performance.now()); });
-    ro.observe(stage);
+    if (reduced) addEventListener('scroll', () => { stage = stageTarget; draw(performance.now() / 1000, 0); }, { passive: true });
+    new MutationObserver(() => { readScroll(); if (!running) draw(performance.now() / 1000, 0); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-    setMode('rest');
-    S.lastSwitch = performance.now() / 1000;
-    if (reduced) { for (let i = 0; i < 300; i++) sig.step(1 / 60); }
-    start();
-}
-
-/* ================================================================== */
-/*  Signals                                                            */
-/* ================================================================== */
-function initSignals(canvas, S) {
-    const ctx = canvas.getContext('2d');
-    const SPS = 125;                       // samples per second (display)
-    const DX = 2.2;                        // px per sample
-    let W = 0, H = 0, N = 0, dpr = 1;
-    let buf = [], head = 0, acc = 0, tSig = performance.now() / 1000;
-    const rnd = mulberry32(11);
-    const ph = CH.map(() => BANDS.map(() => rnd() * 6.28));
-    const fj = CH.map(() => BANDS.map(() => .92 + rnd() * .16));
-    const noise = CH.map(() => 0);
-
-    function resize() {
-        const r = canvas.getBoundingClientRect();
-        if (!r.width) return;
-        dpr = Math.min(devicePixelRatio || 1, 2);
-        W = r.width; H = r.height;
-        canvas.width = W * dpr; canvas.height = H * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const n = Math.ceil(W / DX) + 2;
-        if (n !== N) {
-            const old = buf; N = n;
-            buf = CH.map((_, i) => {
-                const a = new Float32Array(N);
-                if (old[i]) for (let j = 0; j < N; j++) a[j] = old[i][(head + j) % old[i].length] || 0;
-                return a;
-            });
-            head = 0;
-        }
-    }
-
-    function sample(i, t) {
-        const c = CH[i];
-        let v = 0;
-        for (let b = 0; b < BANDS.length; b++) {
-            let w = S.bands[b];
-            if (b === 2) w *= S.erd[c.id] * (.7 + .3 * Math.sin(t * 1.3 + i)); // waxing/waning alpha/mu
-            v += w * Math.sin(ph[i][b] + 6.283 * BANDS[b].hz * fj[i][b] * t) * (b === 4 ? .5 : 1);
-        }
-        noise[i] = noise[i] * .85 + (Math.random() - .5) * .5;
-        v += noise[i] * .45;
-        for (const e of S.events) {               // evoked response (N200 → P300)
-            const d = t - e;
-            if (d > 0 && d < .8) {
-                const lat = c.region === 'motor' && c.hemi === 0 ? 1 : .7;
-                v += lat * (2.4 * Math.exp(-(((d - .3) / .07) ** 2)) - .9 * Math.exp(-(((d - .2) / .035) ** 2)));
-            }
-        }
-        return v;
-    }
-
-    function step(dt) {
-        if (!N) return;
-        acc += dt * SPS;
-        while (acc >= 1) {
-            acc -= 1;
-            tSig += 1 / SPS;
-            for (let i = 0; i < CH.length; i++) buf[i][head] = sample(i, tSig);
-            head = (head + 1) % N;
-        }
-    }
-
-    function latest(i) {
-        if (!N) return 0;
-        const a = buf[i];
-        let m = 0;
-        for (let k = 1; k <= 6; k++) m = Math.max(m, Math.abs(a[(head - k + N) % N]));
-        return m;
-    }
-
-    function draw(now, dt) {
-        step(dt);
+    /* ---------- main draw ---------- */
+    function draw(t, dt) {
         if (!W) return;
+        C = isDark() ? DARK : LIGHT;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
-        const n = CH.length, lane = H / n, amp = lane * .24;
+        drawBackdrop();
 
-        // time grid
-        ctx.strokeStyle = 'rgba(255,255,255,.05)';
-        ctx.lineWidth = 1;
-        const off = (tSig * SPS * DX) % (SPS * DX * .25);
-        for (let x = W - off; x > 0; x -= SPS * DX * .25) {
-            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-        }
-        // stimulus markers
-        for (const e of S.events) {
-            const x = W - (tSig - e) * SPS * DX;
-            if (x > 0 && x < W) {
-                ctx.strokeStyle = 'rgba(251,146,60,.55)';
-                ctx.setLineDash([3, 4]);
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-                ctx.setLineDash([]);
-            }
+        const cam = camera();
+        const loopOn = ramp(stage, 1.5, 2.1);
+        // closed-loop cycle: intention → acquisition → decoding → command → feedback
+        const T = 3.4;
+        if (t - cycleStart > T) { cycleStart = t; conf = .88 + Math.random() * .1; }
+        const ph = (t - cycleStart) / T;
+        const intent = loopOn * Math.exp(-(((ph - .08) / .07) ** 2));
+        if (loopOn > .5 && ph > .12 && sig.lastEvent < cycleStart) sig.event(cycleStart);
+        // the decoder "decides" ~60% into each cycle
+        if (ph > .6 && cmdIdx !== Math.floor(cycleStart * 1000)) {
+            cmdIdx = Math.floor(cycleStart * 1000);
+            const [c, target] = COMMANDS[(COMMANDS.findIndex(x => x[0] === shownCmd && x[1] === cursor) + 1) % COMMANDS.length];
+            shownCmd = c; cursor = target;
+            if (c === 'SELECT') { selectT = t; selected = APPS[target]; }
         }
 
-        ctx.font = '600 10px "JetBrains Mono", monospace';
-        ctx.lineJoin = 'round';
-        for (let i = 0; i < n; i++) {
-            const c = CH[i];
-            const y0 = lane * (i + .5);
-            const hl = S.hoverCh === c.id;
-            const dim = S.hoverCh && !hl;
-            const g = ctx.createLinearGradient(0, 0, W, 0);
-            g.addColorStop(0, hexA(c.color, 0));
-            g.addColorStop(.25, hexA(c.color, dim ? .15 : .55));
-            g.addColorStop(1, hexA(c.color, dim ? .3 : 1));
-            ctx.strokeStyle = g;
-            ctx.lineWidth = hl ? 2.2 : 1.3;
-            if (hl) { ctx.shadowColor = c.color; ctx.shadowBlur = 10; }
-            ctx.beginPath();
-            for (let j = 0; j < N; j++) {
-                const v = buf[i][(head + j) % N];
-                const x = j * DX, y = y0 - v * amp;
-                j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-            }
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = hexA(c.color, dim ? .4 : .95);
-            ctx.fillText(c.id, 8, y0 - lane * .22);
+        ctx.setTransform(dpr * cam.sc, 0, 0, dpr * cam.sc, dpr * cam.ox, dpr * cam.oy);
+        const px = 1 / cam.sc;
+
+        const sHead = ramp(stage, .25, 1);
+        const sCap = ramp(stage, .75, 1.15);
+        const sAcq = ramp(stage, 1.3, 2);
+        const sDec = ramp(stage, 2.3, 3);
+        const sLoop = ramp(stage, 3.3, 4);
+
+        if (sLoop > 0) drawFeedback(t, ph, sLoop, px);
+        if (sAcq > 0) drawCables(ph, sAcq, px);
+        if (sHead > 0) drawHead(sHead, px);
+        drawBrain(t, dt, cam, intent, sHead, px);
+        if (sCap > 0) drawElectrodes(ph, sCap, loopOn, px);
+        if (sAcq > 0) drawAmp(t, sAcq, px);
+        const fade = .85 * ramp(stage, 2.2, 2.8) * (1 - ramp(stage, 3.2, 3.8));
+        if (fade > 0) {
+            const g = ctx.createLinearGradient(380, 0, 470, 0);
+            g.addColorStop(0, rgba(C.bg, fade));
+            g.addColorStop(1, rgba(C.bg, 0));
+            ctx.fillStyle = g;
+            ctx.fillRect(-900, -900, 1370, 1800);
         }
-        // leading-edge glow
-        const lg = ctx.createLinearGradient(W - 30, 0, W, 0);
-        lg.addColorStop(0, 'rgba(255,255,255,0)');
-        lg.addColorStop(1, 'rgba(255,255,255,.08)');
-        ctx.fillStyle = lg; ctx.fillRect(W - 30, 0, 30, H);
-    }
+        if (sAcq > 0) drawTraces(dt, sAcq, px);
+        if (sDec > 0) drawDecoder(ph, sDec, px);
+        if (sLoop > 0 || sDec > .6) drawOutput(ph, Math.max(sLoop, ramp(stage, 2.6, 3)), px);
+        if (sLoop > 0) drawApp(t, dt, sLoop, px);
 
-    canvas.addEventListener('pointermove', e => {
-        const r = canvas.getBoundingClientRect();
-        const i = Math.floor((e.clientY - r.top) / (r.height / CH.length));
-        S.hoverCh = CH[Math.max(0, Math.min(CH.length - 1, i))].id;
-    });
-    canvas.addEventListener('pointerleave', () => { S.hoverCh = null; });
-    canvas.addEventListener('click', () => { S.fireEvent(); });
-
-    resize();
-    return { draw, resize, step, latest };
-}
-
-/* ================================================================== */
-/*  Band-power bars                                                    */
-/* ================================================================== */
-function initBands(el) {
-    el.innerHTML = BANDS.map(b => `<div class="band-bar" style="--bc:${b.color}"><span></span><b>${b.k}</b></div>`).join('');
-    const bars = [...el.querySelectorAll('span')];
-    let t = 0;
-    return {
-        draw(S) {
-            if (++t % 4) return;
-            const max = Math.max(...S.bands);
-            bars.forEach((s, i) => {
-                const v = S.bands[i] / max * (.82 + Math.random() * .18);
-                s.style.height = `${Math.max(8, v * 100)}%`;
-            });
-        },
-    };
-}
-
-/* ================================================================== */
-/*  3D point-cloud brain                                               */
-/* ================================================================== */
-function initBrain(canvas, S) {
-    const ctx = canvas.getContext('2d');
-    let W = 0, H = 0, dpr = 1;
-    const rnd = mulberry32(5);
-    const P = [];
-
-    // cerebrum: two hemispheres, folded surface + some interior points
-    for (let n = 0; n < 2600; n++) {
-        const u = rnd() * 2 - 1, th = rnd() * 6.283;
-        const s = Math.sqrt(1 - u * u);
-        let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
-        const fold = 1 + .05 * Math.sin(11 * th + 3 * u) * Math.sin(9 * u + 2 * th);
-        const depth = rnd() < .9 ? 1 : .6 + rnd() * .35;
-        x *= .7 * fold * depth; y *= .62 * fold * depth; z *= .95 * fold * depth;
-        if (y < -.28) y = -.28 + (y + .28) * .45;          // flatter base
-        if (z > .3) y -= (z - .3) * .25;                    // sloping frontal lobe
-        if (z > -.4 && z < .35 && y < -.05) y -= .14 * Math.min(1, Math.abs(x) / .6); // temporal lobes hang lower
-        if (z < -.55 && y < -.1) y = -.1 + (y + .1) * .5;   // tuck occipital above cerebellum
-        x += Math.sign(x || 1) * .05;                       // longitudinal fissure
-        if (Math.abs(x) < .07) continue;
-        P.push(mk(x, y, z));
-    }
-    // cerebellum
-    for (let n = 0; n < 420; n++) {
-        const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u);
-        P.push(mk(s * Math.cos(th) * .42, -.42 + u * .16, -.62 + s * Math.sin(th) * .24, 'cerebellum'));
-    }
-    // brainstem
-    for (let n = 0; n < 50; n++) {
-        const a = rnd() * 6.283, h = rnd();
-        P.push(mk(Math.cos(a) * .09, -.45 - h * .45, -.25 + Math.sin(a) * .09 - h * .1, 'cerebellum'));
-    }
-
-    function mk(x, y, z, region) {
-        if (!region) {
-            if (z > .32) region = 'frontal';
-            else if (z > .02 && y > -.15) region = 'motor';
-            else if (z < -.55) region = 'occipital';
-            else if (y < -.12) region = 'temporal';
-            else if (z <= .02) region = 'parietal';
-            else region = 'temporal';
-        }
-        return { x, y, z, region, hemi: x < 0 ? -1 : 1, tw: rnd() * 6.28, sx: 0, sy: 0, sz: 0 };
-    }
-
-    // nearest neighbours for synapse sparks
-    const nb = P.map((p, i) => {
-        const near = [];
-        for (let j = 0; j < P.length; j++) {
-            if (j === i) continue;
-            const q = P[j], d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2;
-            if (d < .025) near.push(j);
-            if (near.length > 5) break;
-        }
-        return near;
-    });
-
-    let rotY = -1.3, rotX = .2, vel = 0, drag = null, moved = 0, sway = 0;
-    const sparks = [];
-    let burstT = -9, burstRegion = null;
-
-    function resize() {
-        const r = canvas.getBoundingClientRect();
-        if (!r.width) return;
-        dpr = Math.min(devicePixelRatio || 1, 2);
-        W = r.width; H = r.height;
-        canvas.width = W * dpr; canvas.height = H * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function act(p) {
-        if (p.region === 'motor') return p.hemi < 0 ? S.regionAct.motorL : S.regionAct.motorR;
-        return S.regionAct[p.region] ?? .2;
-    }
-
-    function burst(region) {
-        burstT = performance.now() / 1000;
-        burstRegion = region || null;
-    }
-
-    function draw(now, dt) {
-        if (!W) return;
-        if (!drag) { rotY += vel * dt; sway += dt; }
-        vel *= Math.pow(.25, dt);                              // drag momentum fades out
-        const yaw = rotY + Math.sin(sway * .35) * .75;          // gentle sway around the side view
-        const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(rotX), sx = Math.sin(rotX);
-        const scale = Math.min(W * .5, H * .62), ox = W / 2, oy = H * .52;
-
-        ctx.clearRect(0, 0, W, H);
-        const halo = ctx.createRadialGradient(ox, oy, 0, ox, oy, scale * 1.1);
-        halo.addColorStop(0, 'rgba(129,140,248,.18)');
-        halo.addColorStop(1, 'rgba(129,140,248,0)');
-        ctx.fillStyle = halo;
+    /* ---------- backdrop ---------- */
+    function drawBackdrop() {
+        const g = ctx.createRadialGradient(W * .68, H * .45, 0, W * .68, H * .45, Math.max(W, H) * .7);
+        g.addColorStop(0, C.glow);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = C.grid;
+        ctx.lineWidth = 1;
+        const step = 48, off = (stage * 30) % step;
+        ctx.beginPath();
+        for (let x = -off; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+    }
 
+    /* ---------- brain ---------- */
+    let yaw = .6, pitch = .25, sway = 0;
+    function drawBrain(t, dt, cam, intent, sHead, px) {
+        sway += dt;
+        const lock = ramp(stage, .15, .9);
+        let yFree = .55 + Math.sin(sway * .3) * .5, pFree = .22;
+        if (pointer.in && stage < .6) {
+            yFree += (pointer.x / W - .6) * 1.4;
+            pFree += (pointer.y / H - .5) * .6;
+        }
+        const k = dt ? Math.min(1, dt * 4) : 1;
+        yaw += (lerp(yFree, Math.PI / 2, lock) - yaw) * k;
+        pitch += (lerp(pFree, .02, lock) - pitch) * k;
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+
+        const P = brain.P;
         for (const p of P) {
             const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
             const y2 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
-            const f = 2.6 / (2.6 - z2);
-            p.sx = ox + x1 * scale * f; p.sy = oy - y2 * scale * f; p.sz = z2;
+            const f = 2.8 / (2.8 - z2);
+            p.wx = x1 * S * f; p.wy = -y2 * S * f; p.d = (z2 + 1) / 2;
         }
 
-        const bAge = now - burstT;
-        for (const p of P) {
-            let a = act(p);
-            if (bAge < 1.2) {
-                const wave = Math.exp(-(((Math.hypot(p.x, p.y, p.z) - bAge * 1.4) / .18) ** 2));
-                a += wave * (burstRegion && p.region !== burstRegion ? .25 : 1);
+        const rate = (stage < 1 ? 26 : 14) * dt;
+        for (let n = 0; n < rate; n++) brain.chain(t, (Math.random() * P.length) | 0);
+        if (intent > .2) for (let n = 0; n < 40 * dt * intent; n++) brain.chain(t, brain.motor[(Math.random() * brain.motor.length) | 0], true);
+        if (pointer.in && stage < 1.2 && Math.random() < 30 * dt) {
+            const wx = (pointer.x - cam.ox) / cam.sc, wy = (pointer.y - cam.oy) / cam.sc;
+            let best = -1, bd = 1e9;
+            for (let i = 0; i < P.length; i += 3) {
+                const d = (P[i].wx - wx) ** 2 + (P[i].wy - wy) ** 2;
+                if (d < bd) { bd = d; best = i; }
             }
-            const flick = .75 + .25 * Math.sin(now * (3 + a * 6) + p.tw);
-            const depth = (p.sz + 1) / 2;                       // 0 back → 1 front
-            const alpha = (.3 + a * .7 * flick) * (.4 + depth * .6);
-            const r = (1.1 + depth * 1.4) * (1 + a * .45);
-            ctx.fillStyle = hexA(REGIONS[p.region].color, Math.min(1, alpha));
-            ctx.fillRect(p.sx - r / 2, p.sy - r / 2, r, r);
+            if (best >= 0 && bd < (180 * px) ** 2) brain.chain(t, best, true);
         }
 
-        // synapse sparks
-        const spawn = 30 * dt * (1 + (bAge < 1 ? 4 : 0));
-        for (let s = 0; s < spawn * 3; s++) {
-            const i = (Math.random() * P.length) | 0;
-            const p = P[i];
-            if (Math.random() > act(p) * .6 || !nb[i].length) continue;
-            sparks.push({ a: i, b: nb[i][(Math.random() * nb[i].length) | 0], t: now });
+        const dim = lerp(1, .8, sHead) * (C.additive ? 1 : .75);
+        const waveAge = t - waveT;
+        const wWx = (waveX - cam.ox) / cam.sc, wWy = (waveY - cam.oy) / cam.sc;
+        if (C.additive) ctx.globalCompositeOperation = 'lighter';
+        for (const p of P) {
+            let a = .16 + p.d * .32;
+            if (p.motor) a += intent * .9;
+            if (waveAge < 1.4) {
+                const dd = Math.hypot(p.wx - wWx, p.wy - wWy);
+                a += Math.exp(-(((dd - waveAge * 260) / 26) ** 2)) * .9;
+            }
+            const col = p.motor && intent > .15 ? C.action : (p.cb ? C.decode : (p.d > .55 ? C.neural : C.neural2));
+            const r = (.9 + p.d * 1.5) * px * 1.25;
+            ctx.fillStyle = rgba(col, Math.min(1, a * dim));
+            ctx.fillRect(p.wx - r / 2, p.wy - r / 2, r, r);
         }
-        ctx.lineWidth = 1;
-        for (let s = sparks.length - 1; s >= 0; s--) {
-            const sp = sparks[s], age = now - sp.t;
-            if (age > .45) { sparks.splice(s, 1); continue; }
-            const p = P[sp.a], q = P[sp.b];
-            ctx.strokeStyle = hexA(REGIONS[p.region].color, (1 - age / .45) * .9);
-            ctx.beginPath(); ctx.moveTo(p.sx, p.sy); ctx.lineTo(q.sx, q.sy); ctx.stroke();
-            ctx.fillStyle = `rgba(255,255,255,${(1 - age / .45) * .9})`;
-            ctx.fillRect(q.sx - 1, q.sy - 1, 2, 2);
+        ctx.lineCap = 'round';
+        for (let i = brain.chains.length - 1; i >= 0; i--) {
+            const ch = brain.chains[i], age = (t - ch.t) / ch.life;
+            if (age >= 1) { brain.chains.splice(i, 1); continue; }
+            const pos = age * (ch.path.length - 1);
+            const kk = Math.floor(pos), f = pos - kk;
+            const col = ch.hot ? C.action : C.neural;
+            const j0 = Math.max(0, kk - 3);
+            ctx.strokeStyle = rgba(col, .6 * (1 - age));
+            ctx.lineWidth = 1.1 * px;
+            ctx.beginPath();
+            for (let j = j0; j <= kk; j++) {
+                const p = P[ch.path[j]];
+                j === j0 ? ctx.moveTo(p.wx, p.wy) : ctx.lineTo(p.wx, p.wy);
+            }
+            const a = P[ch.path[kk]], b = P[ch.path[Math.min(kk + 1, ch.path.length - 1)]];
+            const hx = lerp(a.wx, b.wx, f), hy = lerp(a.wy, b.wy, f);
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+            ctx.fillStyle = rgba(C.spark, .95 * (1 - age));
+            ctx.beginPath(); ctx.arc(hx, hy, 1.7 * px, 0, 6.283); ctx.fill();
         }
-        if (sparks.length > 400) sparks.splice(0, sparks.length - 400);
         ctx.globalCompositeOperation = 'source-over';
     }
 
-    canvas.addEventListener('pointerdown', e => {
-        drag = { x: e.clientX, y: e.clientY, t: performance.now() };
-        moved = 0;
-        canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener('pointermove', e => {
-        if (!drag) return;
-        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        moved += Math.abs(dx) + Math.abs(dy);
-        rotY += dx * .012;
-        rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * .008));
-        const dtm = Math.max(1, performance.now() - drag.t);
-        vel = dx * .012 / (dtm / 1000) * .25;
-        drag = { x: e.clientX, y: e.clientY, t: performance.now() };
-        S.auto = false;
-    });
-    const end = () => {
-        if (drag && moved < 6) { S.fireEvent(); }
-        drag = null;
-    };
-    canvas.addEventListener('pointerup', end);
-    canvas.addEventListener('pointercancel', () => { drag = null; });
+    /* ---------- head ---------- */
+    function drawHead(s, px) {
+        const pts = head.pts, n = Math.floor(pts.length * s);
+        if (n < 2) return;
+        ctx.save();
+        ctx.globalAlpha = .6 * ramp(s, .6, 1);
+        const g = ctx.createLinearGradient(-190, -150, 220, 260);
+        g.addColorStop(0, rgba(C.neural, .1));
+        g.addColorStop(1, rgba(C.neural, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = rgba(C.ink, .7);
+        ctx.lineWidth = 1.6 * px;
+        ctx.lineJoin = ctx.lineCap = 'round';
+        ctx.shadowColor = rgba(C.neural, .6); ctx.shadowBlur = C.additive ? 8 : 0;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) i ? ctx.lineTo(pts[i][0], pts[i][1]) : ctx.moveTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        const fa = ramp(s, .75, 1);
+        if (fa > 0) {
+            ctx.strokeStyle = rgba(C.ink, .55 * fa);
+            ctx.lineWidth = 1.3 * px;
+            ctx.beginPath(); ctx.moveTo(156, 44); ctx.quadraticCurveTo(168, 38, 178, 46); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(-18, 52, 12, 22, -.15, -1.9, 1.9); ctx.stroke();
+        }
+    }
 
+    function electrodePos(i) {
+        const a = (200 + i * (140 / (ELECTRODES.length - 1))) * Math.PI / 180;
+        return [Math.cos(a) * 178, 5 + Math.sin(a) * 140];
+    }
+
+    function drawElectrodes(ph, s, loopOn, px) {
+        ctx.strokeStyle = rgba(C.neural, .35 * s);
+        ctx.lineWidth = 3 * px;
+        ctx.beginPath();
+        for (let a = 196; a <= 344; a += 4) {
+            const r = a * Math.PI / 180, x = Math.cos(r) * 178, y = 5 + Math.sin(r) * 140;
+            a === 196 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        const pulse = loopOn * Math.exp(-(((ph - .14) / .06) ** 2));
+        ELECTRODES.forEach((name, i) => {
+            const k = ramp(s, i / ELECTRODES.length * .6, i / ELECTRODES.length * .6 + .4);
+            if (k <= 0) return;
+            const [x, y] = electrodePos(i);
+            const hot = name === 'C3' || name === 'CP3' || name === 'FC3';
+            const glow = hot ? pulse : 0;
+            const col = glow > .2 ? C.action : C.neural;
+            ctx.fillStyle = C.panel;
+            ctx.globalAlpha = k;
+            ctx.strokeStyle = rgba(col, 1);
+            ctx.lineWidth = 2 * px;
+            ctx.shadowColor = rgba(col, .9); ctx.shadowBlur = 10 + glow * 20;
+            const er = clamp(7, 3 * px, 7 * px) * (1 + glow * .4);
+            ctx.beginPath(); ctx.arc(x, y, er, 0, 6.283); ctx.fill(); ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = rgba(col, 1);
+            ctx.beginPath(); ctx.arc(x, y, er * .37, 0, 6.283); ctx.fill();
+            ctx.globalAlpha = 1;
+            const la = k * (1 - ramp(stage, 1.6, 2.2));
+            if (la > 0) label(name, x, y - 14 * px, 'center', la, px, 10);
+        });
+        const ca = s * (1 - ramp(stage, 1.8, 2.3));
+        if (ca > 0) label('EEG CAP · 10–20 SYSTEM', 0, -190, 'center', ca, px, 11, C.neural);
+    }
+
+    /* ---------- cables, amplifier, traces ---------- */
+    const G = [70, -205];
+    function cablePath(i) {
+        const [x, y] = electrodePos(i);
+        return [[x, y], [x * .6 + G[0] * .4, y - 40], [G[0], G[1] + 10], G, [230, -175], [AMP.x - AMP.w / 2 - 30, AMP.y - 10], [AMP.x - AMP.w / 2, AMP.y]];
+    }
+    function bez(a, b, c, d, t) {
+        const u = 1 - t;
+        return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
+        u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]];
+    }
+    function cablePoint(i, k) {
+        const P = cablePath(i);
+        return k < .5 ? bez(P[0], P[1], P[2], P[3], k * 2) : bez(P[3], P[4], P[5], P[6], (k - .5) * 2);
+    }
+    function drawCables(ph, s, px) {
+        ctx.lineWidth = 1.1 * px;
+        for (let i = 0; i < ELECTRODES.length; i++) {
+            const P = cablePath(i);
+            ctx.strokeStyle = rgba(C.muted, .4 * s);
+            ctx.beginPath();
+            ctx.moveTo(P[0][0], P[0][1]);
+            ctx.bezierCurveTo(P[1][0], P[1][1], P[2][0], P[2][1], P[3][0], P[3][1]);
+            ctx.bezierCurveTo(P[4][0], P[4][1], P[5][0], P[5][1], P[6][0], P[6][1]);
+            ctx.stroke();
+        }
+        if (ph > .12 && ph < .4) {
+            const k = (ph - .12) / .28;
+            for (let i = 2; i < 5; i++) {
+                const p = cablePoint(i, k);
+                ctx.fillStyle = rgba(C.action, s * (1 - k * .3));
+                ctx.shadowColor = rgba(C.action, 1); ctx.shadowBlur = 10;
+                ctx.beginPath(); ctx.arc(p[0], p[1], 2.8 * px, 0, 6.283); ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+    }
+
+    function panel(x, y, w, h, r, stroke, s, px) {
+        ctx.globalAlpha = s;
+        roundRect(x, y, w, h, r);
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, C.panel); g.addColorStop(1, C.panel2);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = rgba(stroke, .55); ctx.lineWidth = 1.2 * px; ctx.stroke();
+        ctx.globalAlpha = 1;
+    }
+
+    function drawAmp(t, s, px) {
+        const { x, y, w, h } = AMP;
+        panel(x - w / 2, y - h / 2, w, h, 10, C.neural, s, px);
+        ctx.globalAlpha = s;
+        for (let i = 0; i < 8; i++) {
+            const on = Math.sin(t * 9 + i * 1.3) > .2;
+            ctx.fillStyle = rgba(on ? C.neural : C.muted, on ? .9 : .25);
+            ctx.beginPath(); ctx.arc(x - w / 2 + 22 + i * 11.5, y + h / 2 - 14, 2.4, 0, 6.283); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        label('EEG AMPLIFIER', x, y - 12, 'center', s, px, 10, C.ink);
+        label('24-bit · 250 Hz', x, y + 4, 'center', s * .8, px, 9);
+    }
+
+    function drawTraces(dt, s, px) {
+        sig.step(dt);
+        const { x0, x1, y0, y1 } = TRACE;
+        const n = ELECTRODES.length, lane = (y1 - y0) / (n - 1);
+        const reveal = lerp(x0, x1, s);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x0 - 4, y0 - 30, reveal - x0 + 8, y1 - y0 + 60); ctx.clip();
+        ctx.lineWidth = 1.1 * px;
+        for (let c = 0; c < n; c++) {
+            const yc = y0 + c * lane, buf = sig.buf[c];
+            const hot = c >= 2 && c <= 4;
+            const g = ctx.createLinearGradient(x0, 0, x1, 0);
+            g.addColorStop(0, rgba(hot ? C.action : C.neural, .95));
+            g.addColorStop(1, rgba(hot ? C.action : C.neural, .15));
+            ctx.strokeStyle = g;
+            ctx.beginPath();
+            for (let j = 0; j < sig.N; j++) {
+                const v = buf[(sig.head - 1 - j + sig.N) % sig.N];
+                const xx = x0 + (j / (sig.N - 1)) * (x1 - x0), yy = yc - v * lane * .38;
+                j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+            }
+            ctx.stroke();
+        }
+        ctx.restore();
+        label('RAW EEG  (µV)', x0, y0 - 22, 'left', s, px, 9.5);
+        ELECTRODES.forEach((e, c) => label(e, x0 - 6, y0 + c * lane + 3, 'right', s * .7, px, 8.5));
+    }
+
+    /* ---------- decoder ---------- */
+    function nnNode(l, i) {
+        const L = NN[l], span = 118;
+        return [L.x, -40 - span / 2 + (i + .5) * span / L.n];
+    }
+    function drawDecoder(ph, s, px) {
+        ctx.strokeStyle = rgba(C.neural, .4 * s); ctx.lineWidth = 1.2 * px;
+        ctx.setLineDash([4 * px, 4 * px]);
+        ctx.beginPath(); ctx.moveTo(TRACE.x1 + 6, -40); ctx.lineTo(FILTER.x - FILTER.w / 2, -40); ctx.stroke();
+        ctx.setLineDash([]);
+        panel(FILTER.x - FILTER.w / 2, FILTER.y - FILTER.h / 2, FILTER.w, FILTER.h, 9, C.decode, s, px);
+        ctx.globalAlpha = s;
+        ctx.strokeStyle = rgba(C.decode, .95); ctx.lineWidth = 1.2 * px; ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+            const xx = FILTER.x - 22 + i * 1.1, yy = FILTER.y - 2 - Math.sin(i * .5) * 8 * Math.exp(-(((i - 20) / 11) ** 2));
+            i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        label('8–30 Hz', FILTER.x, FILTER.y + 18, 'center', s, px, 8.5);
+        label('BAND-PASS', FILTER.x, FILTER.y - FILTER.h / 2 - 10, 'center', s, px, 9);
+
+        const act = l => Math.exp(-(((ph - (.46 + l * .06)) / .045) ** 2));
+        for (let l = 0; l < NN.length; l++) {
+            if (l > 0) {
+                for (let i = 0; i < NN[l - 1].n; i++) for (let j = 0; j < NN[l].n; j++) {
+                    const a = nnNode(l - 1, i), b = nnNode(l, j);
+                    const e = act(l) * ((i + j + l) % 3 === 0 ? 1 : .4);
+                    ctx.strokeStyle = rgba(e > .3 ? C.action : C.decode, (.12 + e * .7) * s);
+                    ctx.lineWidth = (.8 + e * 1.2) * px;
+                    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+                }
+            } else {
+                for (let j = 0; j < NN[0].n; j++) {
+                    const b = nnNode(0, j);
+                    ctx.strokeStyle = rgba(C.decode, .18 * s); ctx.lineWidth = .8 * px;
+                    ctx.beginPath(); ctx.moveTo(FILTER.x + FILTER.w / 2, FILTER.y); ctx.lineTo(b[0], b[1]); ctx.stroke();
+                }
+            }
+        }
+        for (let l = 0; l < NN.length; l++) {
+            const e = act(l);
+            const col = e > .3 ? C.action : C.decode;
+            for (let i = 0; i < NN[l].n; i++) {
+                const [x, y] = nnNode(l, i);
+                ctx.globalAlpha = s;
+                ctx.fillStyle = C.panel;
+                ctx.strokeStyle = rgba(col, 1);
+                ctx.lineWidth = 1.5 * px;
+                ctx.shadowColor = rgba(col, .9); ctx.shadowBlur = 6 + e * 16;
+                ctx.beginPath(); ctx.arc(x, y, 6 * px + 1.5, 0, 6.283); ctx.fill(); ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+        }
+        label('DEEP-LEARNING DECODER', NN[1].x, -40 - 78, 'center', s, px, 9.5, C.ink);
+        label('features → LSTM → intent', NN[1].x, -40 + 80, 'center', s * .8, px, 9);
+    }
+
+    function drawOutput(ph, s, px) {
+        const { x, y, w, h } = OUT;
+        const pop = Math.exp(-(((ph - .62) / .05) ** 2));
+        ctx.strokeStyle = rgba(C.action, .45 * s); ctx.lineWidth = 1.2 * px;
+        ctx.setLineDash([4 * px, 4 * px]);
+        ctx.beginPath(); ctx.moveTo(NN[2].x + 10, -40); ctx.lineTo(x - w / 2, y); ctx.stroke();
+        if (stage > 3.2) { ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(APP.x - APP.w / 2, APP.y); ctx.stroke(); }
+        ctx.setLineDash([]);
+        ctx.globalAlpha = s;
+        roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+        ctx.fillStyle = rgba(C.action, C.additive ? .12 : .1); ctx.fill();
+        ctx.shadowColor = rgba(C.action, .9); ctx.shadowBlur = 8 + pop * 24;
+        ctx.strokeStyle = rgba(C.action, .9); ctx.lineWidth = (1.4 + pop) * px; ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+        label(shownCmd, x, y + 4.5, 'center', s, px, 13, C.action, 700);
+        label(`CONTROL SIGNAL · ${Math.round(conf * 100)}%`, x, y - h / 2 - 10, 'center', s, px, 9);
+    }
+
+    /* ---------- generic BCI application (screen with four apps) ---------- */
+    function tileRect(i) {
+        const { x, y, w, h } = APP;
+        const pad = 12, gap = 8, tw = (w - pad * 2 - gap) / 2, th = (h - pad * 2 - gap - 16) / 2;
+        const cx = i % 2, cy = (i / 2) | 0;
+        return [x - w / 2 + pad + cx * (tw + gap), y - h / 2 + pad + 16 + cy * (th + gap), tw, th];
+    }
+    function drawApp(t, dt, s, px) {
+        const { x, y, w, h } = APP;
+        // monitor
+        panel(x - w / 2, y - h / 2, w, h, 12, C.neural, s, px);
+        ctx.globalAlpha = s;
+        ctx.fillStyle = rgba(C.muted, .35);
+        roundRect(x - 8, y + h / 2, 16, 18, 2); ctx.fill();
+        roundRect(x - 40, y + h / 2 + 18, 80, 5, 2.5); ctx.fill();
+        // title bar
+        ctx.fillStyle = rgba(C.neural, .8);
+        [0, 1, 2].forEach(i => { ctx.beginPath(); ctx.arc(x - w / 2 + 14 + i * 9, y - h / 2 + 12, 2.4, 0, 6.283); ctx.fill(); });
+        ctx.globalAlpha = 1;
+        label('BCI APPLICATION', x + 18, y - h / 2 + 15, 'center', s * .9, px, 8.5);
+        // selector glides to the decoded tile
+        const [tx, ty, tw, th] = tileRect(cursor);
+        const k = dt ? Math.min(1, dt * 8) : 1;
+        cursorX += (tx - cursorX) * k; cursorY += (ty - cursorY) * k;
+        const flash = t > selectT ? Math.exp(-(((t - selectT) / .35) ** 2)) : 0;
+        APPS.forEach((name, i) => {
+            const [rx, ry, rw, rh] = tileRect(i);
+            ctx.globalAlpha = s;
+            roundRect(rx, ry, rw, rh, 7);
+            ctx.fillStyle = rgba(i === cursor && flash > .05 ? C.action : C.neural, i === cursor ? .08 + flash * .35 : .05);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            appIcon(i, rx + rw / 2, ry + rh / 2 - 6, s, px);
+            label(name, rx + rw / 2, ry + rh - 6, 'center', s * .9, px, 8);
+        });
+        ctx.globalAlpha = s;
+        roundRect(cursorX - 2, cursorY - 2, tw + 4, th + 4, 9);
+        ctx.strokeStyle = rgba(C.action, 1); ctx.lineWidth = 2 * px;
+        ctx.shadowColor = rgba(C.action, .9); ctx.shadowBlur = 10 + flash * 16;
+        ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+        label(selected && t - selectT < 2.6 ? `Opened: ${selected}` : 'awaiting intent…', x, y + h / 2 + 38, 'center', s * .85, px, 9);
+    }
+    function appIcon(i, cx, cy, s, px) {
+        ctx.globalAlpha = s;
+        ctx.strokeStyle = rgba(C.ink, .8); ctx.fillStyle = rgba(C.ink, .8);
+        ctx.lineWidth = 1.6 * px; ctx.lineJoin = ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (i === 0) {                       // speller: speech bubble
+            roundRect(cx - 10, cy - 8, 20, 13, 4); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - 4, cy + 5); ctx.lineTo(cx - 7, cy + 9); ctx.lineTo(cx, cy + 5); ctx.stroke();
+        } else if (i === 1) {                // cursor arrow
+            ctx.moveTo(cx - 6, cy - 9); ctx.lineTo(cx - 6, cy + 7); ctx.lineTo(cx - 1, cy + 3); ctx.lineTo(cx + 3, cy + 10);
+            ctx.lineTo(cx + 6, cy + 8); ctx.lineTo(cx + 2, cy + 1); ctx.lineTo(cx + 7, cy + 1); ctx.closePath(); ctx.stroke();
+        } else if (i === 2) {                // smart home
+            ctx.moveTo(cx - 10, cy); ctx.lineTo(cx, cy - 9); ctx.lineTo(cx + 10, cy);
+            ctx.moveTo(cx - 7, cy - 2); ctx.lineTo(cx - 7, cy + 8); ctx.lineTo(cx + 7, cy + 8); ctx.lineTo(cx + 7, cy - 2); ctx.stroke();
+        } else {                             // neurofeedback: wave
+            for (let k = 0; k <= 20; k++) { const xx = cx - 10 + k, yy = cy - Math.sin(k * .6) * 6; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+            ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    /* ---------- feedback arc ---------- */
+    function drawFeedback(t, ph, s, px) {
+        const [a, c, b] = FEEDBACK;
+        ctx.strokeStyle = rgba(C.neural2, .4 * s);
+        ctx.lineWidth = 1.4 * px;
+        ctx.setLineDash([6 * px, 6 * px]);
+        ctx.lineDashOffset = t * 30;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], b[0], b[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        if (ph > .72) {
+            const k = (ph - .72) / .28;
+            for (let j = 0; j < 3; j++) {
+                const u = clamp(k - j * .06);
+                const x = (1 - u) ** 2 * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0];
+                const y = (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1];
+                ctx.fillStyle = rgba(C.neural2, s * (1 - j * .3));
+                ctx.shadowColor = rgba(C.neural2, 1); ctx.shadowBlur = 12;
+                ctx.beginPath(); ctx.arc(x, y, (3.2 - j * .7) * px, 0, 6.283); ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        const mid = [.25 * a[0] + .5 * c[0] + .25 * b[0], .25 * a[1] + .5 * c[1] + .25 * b[1]];
+        label('VISUAL FEEDBACK', mid[0], mid[1] - 14, 'center', s, px, 10, C.neural2);
+        label('closed loop', mid[0], mid[1] + 8, 'center', s * .8, px, 9);
+    }
+
+    /* ---------- helpers ---------- */
+    function label(text, x, y, align, a, px, size = 10, col = C.muted, weight = 500) {
+        if (a <= .01) return;
+        if (px > 2.4 && size < 13) return;                       // zoomed far out (phones): keep only key labels
+        const fs = clamp(size, 8.5 * px, 12.5 * px);
+        ctx.font = `${weight} ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textAlign = align;
+        ctx.fillStyle = rgba(col, a);
+        ctx.fillText(text, x, y);
+    }
+    function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    const [tx0, ty0] = tileRect(0); cursorX = tx0; cursorY = ty0;
     resize();
-    return { draw, resize, burst };
+    stage = stageTarget;
+    start();
+}
+
+/* ---------- generators ---------- */
+function makeBrain() {
+    const rnd = mulberry32(5);
+    const P = [];
+    for (let n = 0; n < 2300; n++) {
+        const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u);
+        let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
+        const fold = 1 + .05 * Math.sin(11 * th + 3 * u) * Math.sin(9 * u + 2 * th);
+        const depth = rnd() < .9 ? 1 : .6 + rnd() * .35;
+        x *= .68 * fold * depth; y *= .6 * fold * depth; z *= .95 * fold * depth;
+        if (y < -.28) y = -.28 + (y + .28) * .45;
+        if (z > .3) y -= (z - .3) * .25;
+        if (z > -.4 && z < .35 && y < -.05) y -= .14 * Math.min(1, Math.abs(x) / .6);
+        if (z < -.55 && y < -.1) y = -.1 + (y + .1) * .5;
+        x += Math.sign(x || 1) * .05;
+        if (Math.abs(x) < .07) continue;
+        P.push({ x, y, z, motor: z > 0 && z < .3 && y > .05 });
+    }
+    for (let n = 0; n < 380; n++) {
+        const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u);
+        P.push({ x: s * Math.cos(th) * .42, y: -.42 + u * .16, z: -.62 + s * Math.sin(th) * .24, cb: true });
+    }
+    for (let n = 0; n < 60; n++) {
+        const a = rnd() * 6.283, h = rnd();
+        P.push({ x: Math.cos(a) * .09, y: -.45 - h * .5, z: -.25 + Math.sin(a) * .09 - h * .1, cb: true });
+    }
+    P.forEach(p => { p.wx = 0; p.wy = 0; p.d = .5; });
+
+    const nb = P.map((p, i) => {
+        const near = [];
+        for (let j = 0; j < P.length && near.length < 6; j++) {
+            if (j === i) continue;
+            const q = P[j];
+            if ((p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2 < .02) near.push(j);
+        }
+        return near;
+    });
+    const motor = P.map((p, i) => (p.motor ? i : -1)).filter(i => i >= 0);
+    const chains = [];
+    function chain(t, start, hot = false) {
+        if (chains.length > 160 || start === undefined) return;
+        const path = [start];
+        let cur = start;
+        for (let k = 0; k < 6; k++) {
+            const opts = nb[cur];
+            if (!opts.length) break;
+            cur = opts[(Math.random() * opts.length) | 0];
+            path.push(cur);
+        }
+        if (path.length > 2) chains.push({ path, t, life: .45 + Math.random() * .35, hot });
+    }
+    return { P, chain, chains, motor };
 }
 
 /* ================================================================== */
-/*  EEG headset over the portrait                                      */
+/*  Head profile (faces right), as a smooth polyline                   */
 /* ================================================================== */
-function initHeadset(stage, S, cfg = {}) {
-    const img = stage.querySelector('img');
-    const svg = stage.querySelector('#headset');
-    const wrap = stage.querySelector('#electrodes');
-    const head = { x: .49, y: .27, rx: .25, ry: .22, ...cfg };
-
-    wrap.innerHTML = CH.map(c => `
-        <button class="electrode" type="button" data-ch="${c.id}" style="--ec:${c.color}" aria-label="${c.id}: ${c.name}">
-            <span class="core"></span><span class="lbl">${c.id}</span><span class="tip">${c.name}</span>
-        </button>`).join('');
-    const els = [...wrap.querySelectorAll('.electrode')];
-    els.forEach(el => {
-        el.addEventListener('mouseenter', () => { S.hoverCh = el.dataset.ch; el.classList.add('on'); });
-        el.addEventListener('mouseleave', () => { S.hoverCh = null; el.classList.remove('on'); });
-        el.addEventListener('focus', () => { S.hoverCh = el.dataset.ch; });
-        el.addEventListener('blur', () => { S.hoverCh = null; });
-        el.addEventListener('click', () => { S.auto = false; S.fireEvent(); });
-    });
-
-    let box = null;
-    function layout() {
-        const w = stage.clientWidth, h = stage.clientHeight;
-        const iw = img.naturalWidth || 984, ih = img.naturalHeight || 1310;
-        const sc = Math.max(w / iw, h / ih);
-        const dw = iw * sc, dh = ih * sc;
-        const ox = (w - dw) * .5, oy = (h - dh) * .18;      // matches object-position: 50% 18%
-        const cx = ox + head.x * dw, cy = oy + head.y * dh;
-        const rx = head.rx * dw, ry = head.ry * dh;
-        box = { w, h, cx, cy, rx, ry };
-
-        const a0 = 195 * Math.PI / 180, a1 = 345 * Math.PI / 180;
-        const pts = CH.map((_, i) => {
-            const a = a0 + (a1 - a0) * (i / (CH.length - 1));
-            return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
-        });
-        els.forEach((el, i) => { el.style.left = `${pts[i][0]}px`; el.style.top = `${pts[i][1]}px`; });
-
-        const arc = (r1, r2) => {
-            const s = [cx + r1 * Math.cos(a0 - .12), cy + r2 * Math.sin(a0 - .12)];
-            const e = [cx + r1 * Math.cos(a1 + .12), cy + r2 * Math.sin(a1 + .12)];
-            return `M${s[0]},${s[1]} A${r1},${r2} 0 0 1 ${e[0]},${e[1]}`;
-        };
-        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        svg.innerHTML = `
-            <defs><linearGradient id="bandGrad" x1="0" x2="1">
-                ${CH.map((c, i) => `<stop offset="${i / (CH.length - 1)}" stop-color="${c.color}"/>`).join('')}
-            </linearGradient></defs>
-            <path class="band-glow" d="${arc(rx, ry)}"/>
-            <path class="band" d="${arc(rx, ry)}"/>
-            <path class="band" d="${arc(rx * .55, ry * .5)}" style="opacity:.35"/>`;
+function makeHead() {
+    const ctrl = [[-55, 250], [-88, 170], [-160, 112], [-188, 30], [-178, -52], [-132, -112], [-50, -142], [40, -142],
+    [122, -112], [172, -56], [190, 4], [188, 34], [180, 52], [212, 96], [190, 112], [197, 127], [188, 139], [194, 151],
+    [183, 170], [172, 197], [134, 212], [92, 210], [84, 262]];
+    const pts = [];
+    for (let i = 0; i < ctrl.length - 1; i++) {
+        const p0 = ctrl[Math.max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(ctrl.length - 1, i + 2)];
+        for (let k = 0; k < 10; k++) {
+            const t = k / 10, t2 = t * t, t3 = t2 * t;
+            pts.push([0, 1].map(d => .5 * ((2 * p1[d]) + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3)));
+        }
     }
-    if (img.complete) layout(); else img.addEventListener('load', layout);
+    pts.push(ctrl[ctrl.length - 1]);
+    return { pts };
+}
 
-    // 3D tilt + glare following the cursor
-    const panel = stage.closest('.portrait-panel');
-    panel.addEventListener('pointermove', e => {
-        const r = stage.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-        stage.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg)`;
-        stage.style.setProperty('--gx', `${(px + .5) * 100}%`);
-        stage.style.setProperty('--gy', `${(py + .5) * 100}%`);
-    });
-    panel.addEventListener('pointerleave', () => { stage.style.transform = ''; });
-
-    let sigRef = null;
-    return {
-        layout,
-        draw() {
-            if (!box) return;
-            if (!sigRef) sigRef = S;
-            els.forEach((el, i) => {
-                const c = CH[i];
-                // electrode size follows band power at that site (+ evoked responses)
-                const now = performance.now() / 1000;
-                let e = 0;
-                for (const t of S.events) { const d = now - t; if (d > .2 && d < .6) e = Math.max(e, 1 - Math.abs(d - .35) / .25); }
-                const pow = (S.bands[2] * S.erd[c.id] + S.bands[3]) * .5;
-                const amp = 1 + pow * .35 * (.6 + .4 * Math.sin(now * 9 + i * 1.7)) + e * .5;
-                el.style.setProperty('--amp', amp.toFixed(3));
-            });
+/* ================================================================== */
+/*  EEG signal generator (ring buffers)                                */
+/* ================================================================== */
+function makeSignals() {
+    const n = ELECTRODES.length, N = 150, SPS = 110;
+    const buf = Array.from({ length: n }, () => new Float32Array(N));
+    const rnd = mulberry32(3);
+    const ph = Array.from({ length: n }, () => [rnd() * 6, rnd() * 6, rnd() * 6]);
+    const noise = new Float32Array(n);
+    let head = 0, acc = 0, ts = 0;
+    const events = [];
+    const api = {
+        buf, N, get head() { return head; }, lastEvent: -1,
+        event(cycle) { events.push(ts + .05); api.lastEvent = cycle; if (events.length > 4) events.shift(); },
+        step(dt) {
+            acc += dt * SPS;
+            while (acc >= 1) {
+                acc -= 1; ts += 1 / SPS;
+                for (let c = 0; c < n; c++) {
+                    const hot = c >= 2 && c <= 4;
+                    let v = .55 * Math.sin(ph[c][0] + 6.283 * 10 * ts) * (.6 + .4 * Math.sin(ts * 1.4 + c))
+                        + .3 * Math.sin(ph[c][1] + 6.283 * 4 * ts) + .18 * Math.sin(ph[c][2] + 6.283 * 21 * ts);
+                    noise[c] = noise[c] * .8 + (Math.random() - .5) * .45;
+                    v += noise[c] * .5;
+                    for (const e of events) {
+                        const d = ts - e;
+                        if (d > 0 && d < .9) v += (hot ? 1.5 : .35) * Math.exp(-(((d - .35) / .16) ** 2)) * Math.sin(6.283 * 18 * d);
+                    }
+                    buf[c][head] = v;
+                }
+                head = (head + 1) % N;
+            }
         },
     };
-}
-
-/* ================================================================== */
-function hexA(hex, a) {
-    const n = parseInt(hex.slice(1), 16);
-    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+    for (let i = 0; i < 200; i++) api.step(1 / 60);
+    return api;
 }
 
 function mulberry32(a) {
@@ -614,5 +759,3 @@ function mulberry32(a) {
         return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
 }
-
-export { MODES, REGIONS };
