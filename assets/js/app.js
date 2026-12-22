@@ -561,7 +561,7 @@ function renderTalks(d, n, alt) {
     const t = list(d.talks), l = list(d.leadership);
     if (!t.length && !l.length) return '';
     return section('talks', alt, `
-      ${head(n, 'Talks & Service', 'Teaching, talks & leadership')}
+      ${head(n, '', 'Teaching, Talks & Leadership')}
       <div class="two-col">
         ${t.length ? `<div class="reveal"><h3 class="col-h">Talks & teaching</h3>${t.map(x => `
           <div class="list-item">
