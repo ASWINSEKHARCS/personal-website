@@ -34,10 +34,14 @@ const HOT = new Set([2, 4, 5]);            // Pz, FCz, Fz: parietal alpha and fr
 const VIEWS = [
     { x: 0, y: 10, w: 290, h: 245 },
     { x: 10, y: 45, w: 470, h: 480 },
-    { x: 300, y: 10, w: 900, h: 540 },
-    { x: 770, y: -40, w: 660, h: 400 },
-    { x: 560, y: 40, w: 1600, h: 600 },
+    { x: 340, y: 40, w: 1150, h: 580 },
+    { x: 900, y: 50, w: 1150, h: 480 },
+    { x: 880, y: 75, w: 2250, h: 640 },
 ];
+// The pipeline (amplifier → app) is laid out in its own coordinates below and drawn scaled up by
+// PIPE.k so it sits at the same scale as the head, anchored at eye level just in front of the face.
+const PIPE = { k: 1.7, ox: 316, oy: -40, wx: 300, wy: 40 };
+const toWorld = (x, y) => [PIPE.wx + (x - PIPE.ox) * PIPE.k, PIPE.wy + (y - PIPE.oy) * PIPE.k];
 const AMP = { x: 378, y: -40, w: 124, h: 76 };
 const TRACE = { x0: 476, x1: 660, y0: -100, y1: 20 };
 const FILTER = { x: 700, y: -40, w: 64, h: 52 };
@@ -45,7 +49,7 @@ const NN = [{ x: 790, n: 6 }, { x: 845, n: 5 }, { x: 900, n: 3 }];
 const OUT = { x: 990, y: -40, w: 118, h: 44 };
 const APP = { x: 1180, y: -40, w: 200, h: 136 };
 const ATTENTION = [.86, .91, .58, .83, .46, .93, .79];    // per-cycle attention level the decoder will read out
-const FEEDBACK = { cx: 760, cy: 0, rx: 540, ry: 230, a0: 0, a1: Math.PI * .95 }; // loop under the pipeline: app → eye
+const FEEDBACK = { cx: 1085, cy: 30, rx: 865, ry: 300, a0: 0, a1: Math.PI * .97 }; // loop under the pipeline: app → eye (world)
 
 export function startBackdrop({ canvas, hero, anchors }) {
     const visual = hero.querySelector('.hero-visual');
@@ -194,21 +198,34 @@ export function startBackdrop({ canvas, hero, anchors }) {
         if (sHead > 0) drawHead(sHead, px);
         drawBrain(t, dt, cam, intent, sHead, px);
         if (sCap > 0) drawElectrodes(ph, sCap, loopOn, px);
-        if (sAcq > 0) drawAmp(t, sAcq, px);
+        if (sAcq > 0) pipe(px, q => drawAmp(t, sAcq, q));
         const fade = .85 * ramp(stage, 2.2, 2.8) * (1 - ramp(stage, 3.2, 3.8));
         if (fade > 0) {
-            const g = ctx.createLinearGradient(380, 0, 470, 0);
+            const [f0] = toWorld(380, 0), [f1] = toWorld(470, 0);
+            const g = ctx.createLinearGradient(f0, 0, f1, 0);
             g.addColorStop(0, rgba(C.bg, fade));
             g.addColorStop(1, rgba(C.bg, 0));
             ctx.fillStyle = g;
-            ctx.fillRect(-900, -900, 1370, 1800);
+            ctx.fillRect(-900, -900, f1 + 900, 1800);
         }
-        if (sAcq > 0) drawTraces(dt, sAcq, px);
-        if (sDec > 0) drawDecoder(ph, sDec, px);
-        if (sLoop > 0 || sDec > .6) drawOutput(ph, Math.max(sLoop, ramp(stage, 2.6, 3)), px);
-        if (sLoop > 0) drawApp(t, dt, sLoop, px);
+        pipe(px, q => {
+            if (sAcq > 0) drawTraces(dt, sAcq, q);
+            if (sDec > 0) drawDecoder(ph, sDec, q);
+            if (sLoop > 0 || sDec > .6) drawOutput(ph, Math.max(sLoop, ramp(stage, 2.6, 3)), q);
+            if (sLoop > 0) drawApp(t, dt, sLoop, q);
+        });
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // draw in pipeline coordinates; q is the size of one screen pixel there
+    function pipe(px, fn) {
+        const { k, ox, oy, wx, wy } = PIPE;
+        ctx.save();
+        ctx.translate(wx - ox * k, wy - oy * k);
+        ctx.scale(k, k);
+        fn(px / k);
+        ctx.restore();
     }
 
     /* ---------- backdrop ---------- */
@@ -459,7 +476,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
     const G = [70, -205];
     function cablePath(i) {
         const [x, y] = electrodePos(i);
-        return [[x, y], [x * .6 + G[0] * .4, y - 40], [G[0], G[1] + 10], G, [230, -175], [AMP.x - AMP.w / 2 - 30, AMP.y - 10], [AMP.x - AMP.w / 2, AMP.y]];
+        return [[x, y], [x * .6 + G[0] * .4, y - 40], [G[0], G[1] + 10], G, [230, -175], toWorld(AMP.x - AMP.w / 2 - 30, AMP.y - 10), toWorld(AMP.x - AMP.w / 2, AMP.y)];
     }
     function bez(a, b, c, d, t) {
         const u = 1 - t;
