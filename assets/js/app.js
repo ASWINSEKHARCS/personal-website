@@ -354,7 +354,7 @@ function renderResearch(d, n, alt) {
       </button>`).join('');
 
     return section('research', alt, `
-      ${head(n, 'Research', 'Selected projects', '', filters)}
+      ${head(n, '', 'Projects', '', filters)}
       <div class="projects" id="projects">${cards}</div>
     `);
 }
