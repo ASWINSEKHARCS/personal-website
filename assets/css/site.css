@@ -2891,7 +2891,7 @@ main,
 .shot-btn {
     flex: none;
     display: block;
-    height: 190px;
+    height: 150px;
     padding: 0;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -2961,7 +2961,7 @@ main,
 }
 
 @media (max-width: 600px) {
-    .shot-btn { height: 140px; }
+    .shot-btn { height: 112px; }
     .strip-track { --g: 10px; }
 }
 
