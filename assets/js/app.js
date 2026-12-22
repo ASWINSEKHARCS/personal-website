@@ -457,7 +457,10 @@ function renderPublications(d, n, alt) {
         </div>` : ''}
       </div>
       <div id="pub-list"></div>
-      ${cfg.scholar_url ? `<div class="pub-more reveal"><a class="btn" href="${esc(safeUrl(cfg.scholar_url))}" target="_blank" rel="noopener">${I.scholar.replace('<svg', '<svg style="fill:currentColor;stroke:none"')} Full profile on Google Scholar ${I.ext}</a></div>` : ''}
+      <div class="pub-more reveal">
+        <div id="pub-toggle"></div>
+        ${cfg.scholar_url ? `<a class="btn pub-scholar" href="${esc(safeUrl(cfg.scholar_url))}" target="_blank" rel="noopener">${I.scholar.replace('<svg', '<svg style="fill:currentColor;stroke:none"')} Full profile on Google Scholar ${I.ext}</a>` : ''}
+      </div>
     `);
 }
 
@@ -471,6 +474,7 @@ function drawPublications() {
         (!q || `${p.title} ${p.authors} ${p.venue} ${p.year}`.toLowerCase().includes(q)));
 
     if (!items.length) {
+        const sl = document.getElementById('pub-toggle'); if (sl) sl.innerHTML = '';
         box.innerHTML = `<div class="empty">${state.pubs.length ? 'No publications match your search.' : 'Publications will appear here once publications.json is available.'}</div>`;
         return;
     }
@@ -494,13 +498,13 @@ function drawPublications() {
             </div>` : ''}
           </article>`;
     }).join('')}</div>
-      </div>`).join('') + (browsing && items.length > LIMIT ? `
-      <div class="pub-toggle">
-        <button class="btn" data-pubs-toggle aria-expanded="${state.pubsAll ? 'true' : 'false'}">
+      </div>`).join('');
+    const slot = document.getElementById('pub-toggle');
+    if (slot) slot.innerHTML = browsing && items.length > LIMIT ? `
+        <button class="btn btn-primary pub-toggle" data-pubs-toggle aria-expanded="${state.pubsAll ? 'true' : 'false'}">
           ${state.pubsAll ? 'Show less' : 'Show more'}
           <span class="pub-toggle-arrow" aria-hidden="true">${I.arrow}</span>
-        </button>
-      </div>` : '');
+        </button>` : '';
 }
 
 /* ================================================================ */

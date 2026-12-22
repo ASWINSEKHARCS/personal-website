@@ -1523,7 +1523,28 @@ main,
 }
 
 .pub-more {
-    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+    /* line up with the paper cards, past the year column */
+    padding-left: 110px;
+}
+
+#pub-toggle:empty { display: none; }
+
+@media (max-width: 680px) {
+    .pub-more { padding-left: 0; }
+
+    #pub-toggle,
+    .pub-more .btn {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+
+    #pub-toggle .btn { width: 100%; }
 }
 
 @media (max-width: 680px) {
@@ -2791,12 +2812,6 @@ main,
 
 /* publications: "Show more" */
 .pub-toggle {
-    display: flex;
-    justify-content: center;
-    margin-top: 22px;
-}
-
-.pub-toggle .btn {
     gap: 10px;
 }
 
@@ -2806,6 +2821,6 @@ main,
     transition: transform .25s;
 }
 
-.pub-toggle [aria-expanded="true"] .pub-toggle-arrow {
+.pub-toggle[aria-expanded="true"] .pub-toggle-arrow {
     transform: rotate(-90deg);
 }
