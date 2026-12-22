@@ -1,0 +1,742 @@
+// Builds the whole site from content.yml (+ publications.json).
+// You should not need to edit this file to change content — edit content.yml.
+
+import { startHeroTraces } from './hero.js';
+
+const SECTIONS = {
+    about: { label: 'About', render: renderAbout },
+    research: { label: 'Research', render: renderResearch },
+    publications: { label: 'Publications', render: renderPublications },
+    software: { label: 'Software', render: renderSoftware },
+    awards: { label: 'Awards', render: renderAwards },
+    talks: { label: 'Talks & Service', nav: 'Talks', render: renderTalks },
+    education: { label: 'Education', render: renderEducation },
+    skills: { label: 'Skills', render: renderSkills, hideInNav: true },
+    contact: { label: 'Contact', render: renderContact },
+};
+
+const state = { data: null, pubs: [], projects: [] };
+
+/* ================================================================ */
+/*  boot                                                            */
+/* ================================================================ */
+boot();
+
+async function boot() {
+    const main = document.getElementById('main');
+    let data, updated;
+    try {
+        const res = await fetch('content.yml', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`Could not load content.yml (HTTP ${res.status})`);
+        updated = res.headers.get('last-modified');
+        data = jsyaml.load(await res.text()) || {};
+    } catch (err) {
+        main.innerHTML = errorBox(err);
+        return;
+    }
+    state.data = data;
+
+    let pubs = [];
+    try {
+        const r = await fetch('publications.json', { cache: 'no-cache' });
+        if (r.ok) pubs = await r.json();
+    } catch (e) { console.warn('publications.json not loaded', e); }
+    state.pubs = preparePublications(pubs, data.publications || {});
+    state.projects = sortProjects(data.projects || []);
+
+    const p = data.profile || {};
+    document.title = `${p.name || ''} — ${p.role || ''}`.replace(/ — $/, '');
+    document.getElementById('brand-name').textContent = p.name || '';
+    applyDefaultTheme(data.site?.default_theme);
+
+    const enabled = sectionOrder(data);
+    let html = renderHero(data);
+    enabled.forEach((key, i) => {
+        html += SECTIONS[key].render(data, i + 1, i % 2 === 1);
+    });
+    main.innerHTML = html;
+
+    buildNav(enabled);
+    document.getElementById('footer-text').innerHTML =
+        `© ${new Date().getFullYear()} ${esc(p.name || '')}` +
+        (updated ? ` · Updated ${new Date(updated).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}` : '');
+
+    startHeroTraces(document.querySelector('.hero'));
+    wireUp();
+    devLiveReload();
+}
+
+function sectionOrder(data) {
+    const s = data.site?.sections;
+    if (!s) return Object.keys(SECTIONS);
+    return Object.keys(s).filter(k => s[k] && SECTIONS[k]);
+}
+
+function errorBox(err) {
+    const line = err.mark ? `\n\nLine ${err.mark.line + 1}, column ${err.mark.column + 1}` : '';
+    return `<div class="container"><div class="error-box">
+        <h2>The site content could not be read</h2>
+        <p>There is probably a small formatting mistake in <code>content.yml</code> — often a tab instead of spaces,
+        a missing space after a dash, or a colon inside text that needs "quotes". See EDITING.md for help.</p>
+        <pre>${esc(err.message || String(err))}${line}</pre></div></div>`;
+}
+
+/* ================================================================ */
+/*  helpers                                                         */
+/* ================================================================ */
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Tiny markdown: **bold**, *italic*, [text](url)
+function md(s) {
+    return esc(s)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<em>$2</em>')
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => {
+            const url = u.replace(/&amp;/g, '&');
+            if (!/^(https?:|mailto:|\/|#|[\w.-]+\/)/i.test(url)) return t;
+            const ext = /^https?:/i.test(url) ? ' target="_blank" rel="noopener"' : '';
+            return `<a class="inline-link" href="${esc(url)}"${ext}>${t}</a>`;
+        });
+}
+
+function safeUrl(u) {
+    if (!u) return '';
+    const s = String(u).trim();
+    return /^(javascript|data|vbscript):/i.test(s) ? '' : s;
+}
+
+function extAttrs(u) {
+    return /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : '';
+}
+
+function list(x) { return Array.isArray(x) ? x : []; }
+
+function head(n, kicker, title, sub = '', extra = '') {
+    return `<div class="section-head reveal">
+        <div>
+            <div class="section-kicker">${String(n).padStart(2, '0')} / ${esc(kicker)}</div>
+            <h2>${esc(title)}</h2>
+        </div>
+        ${sub ? `<p class="section-sub">${md(sub)}</p>` : ''}${extra}
+    </div>`;
+}
+
+function section(id, alt, inner) {
+    return `<section class="section${alt ? ' alt' : ''}" id="${id}"><div class="container">${inner}</div></section>`;
+}
+
+const I = {
+    mail: '<svg viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13zm2.3.2L12 11.6l7.7-5.9H4.3zM20 7.8l-7.4 5.7a1 1 0 0 1-1.2 0L4 7.8v10.7c0 .3.2.5.5.5h15c.3 0 .5-.2.5-.5V7.8z"/></svg>',
+    scholar: '<svg viewBox="0 0 24 24"><path d="M5.242 13.769L0 9.5 12 0l12 9.5-5.242 4.269C17.548 11.249 14.978 9.5 12 9.5c-2.977 0-5.548 1.748-6.758 4.269zM12 10a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>',
+    github: '<svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+    orcid: '<svg viewBox="0 0 24 24"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zM7.4 5.6a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6.6 9h1.6v9H6.6V9zm3.6 0h4.2c3 0 4.4 2.2 4.4 4.5 0 2.5-1.9 4.5-4.4 4.5h-4.2V9zm1.6 1.5v6h2.5c2.3 0 2.9-1.7 2.9-3 0-1.9-1.2-3-2.9-3h-2.5z"/></svg>',
+    researchgate: '<svg viewBox="0 0 24 24"><path d="M3 2h18a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm4.6 5.2v9.6h1.8v-3.9h1.1l2.2 3.9h2l-2.4-4.2c1.2-.4 1.9-1.3 1.9-2.7 0-1.8-1.2-2.7-3.2-2.7H7.6zm1.8 1.5h1.4c.9 0 1.4.4 1.4 1.2s-.5 1.3-1.4 1.3H9.4V8.7zm8.3-1.6c-1.5 0-2.4 1-2.4 2.6v.9c0 1.6.9 2.6 2.4 2.6 1.4 0 2.3-.9 2.3-2.3v-1.2h-2.3v1h1.1v.3c0 .6-.4 1-1.1 1-.7 0-1.1-.5-1.1-1.4v-.9c0-.9.4-1.4 1.1-1.4.5 0 .9.3 1 .8h1.2c-.1-1.2-1-2-2.2-2z"/></svg>',
+    cv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    send: '<svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    code: '<svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
+    wave: '<svg viewBox="0 0 24 24"><path d="M2 12h4l2-6 4 12 3-9 2 3h5"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+    cap: '<svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg>',
+    medal: '<svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="6"/><path d="M8.5 10 5 3h4l3 5M15.5 10 19 3h-4l-1.5 2.5"/></svg>',
+};
+
+/* ================================================================ */
+/*  hero                                                            */
+/* ================================================================ */
+function renderHero(d) {
+    const p = d.profile || {};
+    const L = p.links || {};
+    const pos = list(d.positions);
+
+    const socials = [
+        ['email', L.email && `mailto:${L.email}`, 'Email'],
+        ['scholar', L.scholar, 'Google Scholar'],
+        ['linkedin', L.linkedin, 'LinkedIn'],
+        ['github', L.github, 'GitHub'],
+        ['orcid', L.orcid, 'ORCID'],
+        ['researchgate', L.researchgate, 'ResearchGate'],
+    ].filter(s => s[1]).map(([k, u, label]) =>
+        `<a href="${esc(safeUrl(u))}"${extAttrs(u)} aria-label="${label}" title="${label}">${I[k === 'email' ? 'mail' : k]}</a>`).join('');
+
+    const stats = list(d.stats).map(s => {
+        const v = s.auto ? autoStat(s.auto, d) : s.value;
+        return `<div class="stat"><div class="stat-value" data-count="${esc(v)}">${esc(v)}</div><div class="stat-label">${esc(s.label)}</div></div>`;
+    }).join('');
+
+    return `<section class="hero" id="top">
+      <div class="container">
+        <div class="hero-inner">
+          <div class="reveal">
+            <div class="eyebrow">${p.available ? '<span class="status-dot"></span>' : ''}${esc(p.available ? (p.available_text || 'Available') : (p.location || ''))}</div>
+            <h1>${esc(p.name)}</h1>
+            <p class="hero-role">${esc(p.role)}</p>
+            <p class="hero-tagline">${md(p.tagline)}</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#research">View research ${I.arrow}</a>
+              <a class="btn" href="#publications">Publications</a>
+              ${L.cv ? `<a class="btn" href="${esc(safeUrl(L.cv))}" target="_blank" rel="noopener">${I.cv} CV</a>` : ''}
+            </div>
+            <div class="socials">${socials}</div>
+          </div>
+          <div class="portrait reveal" style="--d:.1s">
+            <div class="portrait-frame">
+              ${p.photo ? `<img src="${esc(p.photo)}" alt="Portrait of ${esc(p.name)}" width="400" height="500" fetchpriority="high">` : ''}
+            </div>
+            ${pos.length ? `<div class="portrait-card">
+                <div class="k">Currently</div>
+                ${pos.map(x => `<div><strong>${esc(x.title)}</strong><br>${esc(x.org)}</div>`).join('')}
+            </div>` : ''}
+          </div>
+        </div>
+        ${stats ? `<div class="stats reveal" style="--d:.15s">${stats}</div>` : ''}
+        <p class="hero-hint">↳ Move your cursor over the signals — click to send an evoked response.</p>
+      </div>
+    </section>`;
+}
+
+function autoStat(kind, d) {
+    switch (kind) {
+        case 'publications': return state.pubs.filter(p => p.type !== 'Patent').length;
+        case 'patents': return state.pubs.filter(p => p.type === 'Patent').length;
+        case 'projects': return list(d.projects).length;
+        case 'awards': return list(d.awards).length;
+        case 'software': return list(d.software).length;
+        case 'open_source': return list(d.open_source).length;
+        case 'talks': return list(d.talks).length;
+        default: return '';
+    }
+}
+
+/* ================================================================ */
+/*  about                                                           */
+/* ================================================================ */
+function renderAbout(d, n, alt) {
+    const p = d.profile || {};
+    const positions = list(d.positions).map(x => `
+      <article class="card position">
+        <div class="position-top"><h3>${esc(x.title)}</h3><span class="period">${esc(x.period)}</span></div>
+        <p class="org">${esc(x.org)}</p>
+        ${x.detail ? `<p class="detail">${md(x.detail)}</p>` : ''}
+        ${list(x.people).length ? `<div class="people">${list(x.people).map(pp =>
+        `<div><span>${esc(pp.label)}:</span> ${pp.url ? `<a href="${esc(safeUrl(pp.url))}" target="_blank" rel="noopener">${esc(pp.name)}</a>` : esc(pp.name)}</div>`).join('')}</div>` : ''}
+      </article>`).join('');
+
+    const exp = list(d.experience);
+    return section('about', alt, `
+      ${head(n, 'About', 'Research at the interface of brain and machine')}
+      <div class="about-grid">
+        <div class="reveal">
+          <p class="bio">${md(p.bio)}</p>
+          <div class="chips">${list(p.interests).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+        </div>
+        <div class="positions reveal" style="--d:.1s">${positions}</div>
+      </div>
+      ${exp.length ? `<h3 class="sub-h reveal">Research experience</h3>
+      <div class="timeline reveal">${exp.map(e => `
+        <div class="tl-item">
+          <span class="period">${esc(e.period)}</span>
+          <h4>${esc(e.lab)}</h4>
+          <p>${esc(e.pi)}${e.pi && e.place ? ' · ' : ''}${esc(e.place)}</p>
+        </div>`).join('')}</div>` : ''}
+    `);
+}
+
+/* ================================================================ */
+/*  research                                                        */
+/* ================================================================ */
+function sortProjects(ps) {
+    return [...ps].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+}
+
+function renderResearch(d, n, alt) {
+    const ps = state.projects;
+    const cats = [...new Set(ps.map(p => p.category).filter(Boolean))];
+    const filters = cats.length > 1 ? `<div class="filters" role="group" aria-label="Filter projects">
+        <button class="filter" data-filter="*" aria-pressed="true">All<span class="count">${ps.length}</span></button>
+        ${cats.map(c => `<button class="filter" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}<span class="count">${ps.filter(p => p.category === c).length}</span></button>`).join('')}
+    </div>` : '';
+
+    const cards = ps.map((p, i) => `
+      <button class="card project reveal" style="--d:${(i % 3) * .06}s" data-cat="${esc(p.category || '')}" data-project="${esc(p.id)}" aria-haspopup="dialog">
+        <div class="project-media">
+          ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" width="900" height="506">` : ''}
+          ${p.category ? `<span class="badge">${esc(p.category)}</span>` : ''}
+          ${p.featured ? `<span class="badge featured">Featured</span>` : ''}
+        </div>
+        <div class="project-body">
+          ${p.subtitle ? `<span class="subtitle">${esc(p.subtitle)}</span>` : ''}
+          <h3>${esc(p.title)}</h3>
+          <p class="summary">${md(p.summary)}</p>
+          <div class="project-foot"><span class="mono">${esc(p.period || '')}</span><span class="more">Details <span class="arrow">→</span></span></div>
+        </div>
+      </button>`).join('');
+
+    return section('research', alt, `
+      ${head(n, 'Research', 'Selected projects', '', filters)}
+      <div class="projects" id="projects">${cards}</div>
+    `);
+}
+
+function openProject(id, push = true) {
+    const ps = state.projects;
+    const idx = ps.findIndex(p => p.id === id);
+    if (idx < 0) return;
+    const p = ps[idx];
+    const prev = ps[(idx - 1 + ps.length) % ps.length];
+    const next = ps[(idx + 1) % ps.length];
+    const meta = [['Supervision', p.pi], ['Institution', p.institute], ['Period', p.period]].filter(m => m[1]);
+
+    document.getElementById('modal-body').innerHTML = `
+      <button class="icon-btn modal-close" data-close aria-label="Close">${I.close}</button>
+      <div class="modal-hero">${p.image ? `<img src="${esc(p.image)}" alt="">` : ''}</div>
+      <div class="modal-content">
+        ${p.category ? `<span class="tag">${esc(p.category)}</span>` : ''}
+        <h2 id="modal-title">${esc(p.title)}</h2>
+        ${p.subtitle ? `<p class="subtitle" style="color:var(--accent-ink);font-weight:500">${esc(p.subtitle)}</p>` : ''}
+        <dl class="modal-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        ${p.summary ? `<p style="font-size:17px;color:var(--ink-2);margin-bottom:22px">${md(p.summary)}</p>` : ''}
+        ${list(p.highlights).length ? `<ul class="highlights">${list(p.highlights).map(h => `<li>${md(h)}</li>`).join('')}</ul>` : ''}
+        ${list(p.tags).length ? `<div class="chips" style="margin-top:26px">${list(p.tags).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+        ${ps.length > 1 ? `<div class="modal-nav">
+          <button data-goto="${esc(prev.id)}">← Previous<strong>${esc(prev.title)}</strong></button>
+          <button data-goto="${esc(next.id)}">Next →<strong>${esc(next.title)}</strong></button>
+        </div>` : ''}
+      </div>`;
+    const dlg = document.getElementById('project-modal');
+    if (!dlg.open) dlg.showModal();
+    document.getElementById('modal-body').scrollTop = 0;
+    if (push) history.replaceState(null, '', `#project/${id}`);
+}
+
+/* ================================================================ */
+/*  publications                                                    */
+/* ================================================================ */
+function inferType(p) {
+    const v = String(p.venue || '');
+    if (/patent/i.test(v)) return 'Patent';
+    if (/arxiv|biorxiv|medrxiv|preprint/i.test(v)) return 'Preprint';
+    if (/conference|proceedings|symposium|workshop|congress|annual|indiscon|\bconf\b/i.test(v)) return 'Conference Paper';
+    if (/journal|transactions|letters|\d+\s*\(\d+\)/i.test(v)) return 'Journal Article';
+    return p.type || 'Article';
+}
+
+function titleCase(s) {
+    const up = (s.match(/[A-Z]/g) || []).length, letters = (s.match(/[a-z]/gi) || []).length;
+    if (!letters || up / letters < .6) return s;
+    const small = /^(a|an|and|as|at|by|for|from|in|of|on|or|the|to|using|with|via)$/;
+    return s.toLowerCase().split(' ').map((w, i) => i && small.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function preparePublications(raw, cfg) {
+    const all = [...list(raw), ...list(cfg.manual)];
+    const seen = new Set();
+    return all.filter(p => {
+        const k = String(p.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!k || seen.has(k)) return false;
+        seen.add(k); return true;
+    }).map(p => ({
+        ...p,
+        title: titleCase(String(p.title).trim()),
+        authors: String(p.authors || '').split(/\s+and\s+|\s*,\s*/).filter(Boolean).join(', '),
+        type: p.type_override || (p.type && p.type !== 'Conference Paper' ? p.type : inferType(p)),
+        year: p.year && p.year !== 'N/A' ? Number(p.year) || p.year : '',
+    })).sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+}
+
+function highlightAuthors(authors) {
+    const names = list(state.data.publications?.highlight_names).filter(Boolean)
+        .sort((a, b) => b.length - a.length)
+        .map(n => esc(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
+    const e = esc(authors);
+    return names.length ? e.replace(new RegExp(`(${names.join('|')})`, 'gi'), '<strong>$1</strong>') : e;
+}
+
+function citation(p) {
+    return `${p.authors} (${p.year}). ${p.title}. ${p.venue}.`.replace(/\s+/g, ' ').replace(/\.\./g, '.');
+}
+
+function renderPublications(d, n, alt) {
+    const cfg = d.publications || {};
+    const types = [...new Set(state.pubs.map(p => p.type))];
+    const order = ['Journal Article', 'Conference Paper', 'Patent', 'Preprint'];
+    types.sort((a, b) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
+    const plural = t => ({ 'Journal Article': 'Journals', 'Conference Paper': 'Conferences', 'Patent': 'Patents', 'Preprint': 'Preprints' }[t] || t);
+
+    return section('publications', alt, `
+      ${head(n, 'Publications', 'Papers & patents', 'Refreshed automatically from Google Scholar. Your name is shown in bold.')}
+      <div class="pub-toolbar reveal">
+        <label class="search">
+          ${I.search}
+          <input type="search" id="pub-search" placeholder="Search titles, co-authors, venues…" aria-label="Search publications" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        ${types.length > 1 ? `<div class="seg" role="group" aria-label="Filter by type">
+          <button data-type="*" aria-pressed="true">All</button>
+          ${types.map(t => `<button data-type="${esc(t)}" aria-pressed="false">${esc(plural(t))}</button>`).join('')}
+        </div>` : ''}
+      </div>
+      <div id="pub-list"></div>
+      ${cfg.scholar_url ? `<div class="pub-more reveal"><a class="btn" href="${esc(safeUrl(cfg.scholar_url))}" target="_blank" rel="noopener">${I.scholar.replace('<svg', '<svg style="fill:currentColor;stroke:none"')} Full profile on Google Scholar ${I.ext}</a></div>` : ''}
+    `);
+}
+
+function drawPublications() {
+    const box = document.getElementById('pub-list');
+    if (!box) return;
+    const q = (document.getElementById('pub-search')?.value || '').trim().toLowerCase();
+    const type = document.querySelector('.seg [aria-pressed="true"]')?.dataset.type || '*';
+    const items = state.pubs.filter(p =>
+        (type === '*' || p.type === type) &&
+        (!q || `${p.title} ${p.authors} ${p.venue} ${p.year}`.toLowerCase().includes(q)));
+
+    if (!items.length) {
+        box.innerHTML = `<div class="empty">${state.pubs.length ? 'No publications match your search.' : 'Publications will appear here once publications.json is available.'}</div>`;
+        return;
+    }
+    const years = [...new Set(items.map(p => p.year))];
+    box.innerHTML = years.map(y => `
+      <div class="pub-year-group">
+        <div class="pub-year">${esc(y || '—')}</div>
+        <div class="pubs">${items.filter(p => p.year === y).map(p => {
+        const i = state.pubs.indexOf(p);
+        return `<article class="card pub">
+            <span class="pub-type${p.type === 'Patent' ? ' patent' : ''}">${esc(p.type)}</span>
+            <h3 class="pub-title">${p.link ? `<a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</h3>
+            <p class="pub-authors">${highlightAuthors(p.authors)}</p>
+            <p class="pub-venue">${esc(p.venue)}</p>
+            <div class="pub-actions">
+              <button class="mini-btn" data-cite="${i}">${I.copy} Cite</button>
+              ${p.link ? `<a class="mini-btn" href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener">${I.ext} Open</a>` : ''}
+            </div>
+          </article>`;
+    }).join('')}</div>
+      </div>`).join('');
+}
+
+/* ================================================================ */
+/*  software, awards, talks, education, skills, contact             */
+/* ================================================================ */
+function renderSoftware(d, n, alt) {
+    const sw = list(d.software), oss = list(d.open_source);
+    if (!sw.length && !oss.length) return '';
+    return section('software', alt, `
+      ${head(n, 'Software', 'Tools & open source', 'Research software built for clinicians and neuroscientists, plus community contributions.')}
+      ${sw.length ? `<div class="sw-grid">${sw.map((s, i) => `
+        <article class="card sw reveal" style="--d:${i * .06}s">
+          <div class="sw-icon">${i % 2 ? I.wave : I.code}</div>
+          <span class="kind">${esc(s.kind)}</span>
+          <h3>${s.link ? `<a href="${esc(safeUrl(s.link))}"${extAttrs(s.link)}>${esc(s.name)}</a>` : esc(s.name)}</h3>
+          <p>${md(s.description)}</p>
+          <div class="sw-foot"><span>${esc(s.org)}</span>${s.badge ? `<span class="hl">${esc(s.badge)}</span>` : ''}</div>
+        </article>`).join('')}</div>` : ''}
+      ${oss.length ? `<h3 class="sub-h reveal">Open-source contributions</h3>
+      <div class="oss reveal">${oss.map(o => `
+        <a href="${esc(safeUrl(o.link))}"${extAttrs(o.link || '')}>
+          <span class="yr">${esc(o.year)}</span>
+          <div><h4>${esc(o.name)}</h4><p>${md(o.description)}</p></div>
+          <span class="plat">${esc(o.platform)} ↗</span>
+        </a>`).join('')}</div>` : ''}
+    `);
+}
+
+function awardIcon(kind = '') {
+    const k = kind.toLowerCase();
+    if (/compet/.test(k)) return I.trophy;
+    if (/schol|fellow/.test(k)) return I.cap;
+    if (/research|poster/.test(k)) return I.star;
+    return I.medal;
+}
+
+function renderAwards(d, n, alt) {
+    const a = list(d.awards);
+    if (!a.length) return '';
+    return section('awards', alt, `
+      ${head(n, 'Recognition', 'Honours & awards')}
+      <div class="awards">${a.map((x, i) => `
+        <article class="card award reveal" style="--d:${(i % 3) * .06}s">
+          <div class="award-top"><span class="kind">${awardIcon(x.kind)} ${esc(x.kind || 'Award')}</span><span class="period">${esc(x.date)}</span></div>
+          <h3>${esc(x.title)}</h3>
+          <p class="org">${esc(x.org)}</p>
+          ${x.note ? `<p class="note">${md(x.note)}</p>` : ''}
+          ${x.metric ? `<span class="metric">${esc(x.metric)}</span>` : ''}
+        </article>`).join('')}</div>
+    `);
+}
+
+function renderTalks(d, n, alt) {
+    const t = list(d.talks), l = list(d.leadership);
+    if (!t.length && !l.length) return '';
+    return section('talks', alt, `
+      ${head(n, 'Talks & Service', 'Teaching, talks & leadership')}
+      <div class="two-col">
+        ${t.length ? `<div class="reveal"><h3 class="col-h">Talks & teaching</h3>${t.map(x => `
+          <div class="list-item">
+            <h4>${esc(x.title)}</h4><span class="period">${esc(x.date)}</span>
+            <p>${esc(x.venue)}</p>
+            ${x.kind ? `<span class="tag">${esc(x.kind)}</span>` : ''}
+          </div>`).join('')}</div>` : ''}
+        ${l.length ? `<div class="reveal" style="--d:.08s"><h3 class="col-h">Leadership & service</h3>${l.map(x => `
+          <div class="list-item">
+            <h4>${esc(x.role)}</h4><span class="period">${esc(x.period)}</span>
+            <p>${esc(x.org)}</p>
+          </div>`).join('')}</div>` : ''}
+      </div>
+    `);
+}
+
+function renderEducation(d, n, alt) {
+    const e = list(d.education);
+    if (!e.length) return '';
+    return section('education', alt, `
+      ${head(n, 'Education', 'Academic background')}
+      <div class="edu">${e.map((x, i) => `
+        <article class="card edu-item reveal" style="--d:${i * .06}s">
+          <span class="period">${esc(x.period)}</span>
+          <h3>${esc(x.degree)}</h3>
+          <p class="school">${esc(x.school)}${x.place ? `, ${esc(x.place)}` : ''}</p>
+          ${x.detail ? `<p class="detail">${md(x.detail)}</p>` : ''}
+        </article>`).join('')}</div>
+    `);
+}
+
+function renderSkills(d, n, alt) {
+    const s = list(d.skills);
+    if (!s.length) return '';
+    return section('skills', alt, `
+      ${head(n, 'Skills', 'Methods & tools')}
+      <div class="skills reveal">${s.map(g => `
+        <div class="skill-row"><h3>${esc(g.group)}</h3>
+          <div class="chips">${list(g.items).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+        </div>`).join('')}</div>
+    `);
+}
+
+function renderContact(d, n, alt) {
+    const c = d.contact || {}, L = d.profile?.links || {};
+    return section('contact', alt, `
+      <div class="card contact-card reveal">
+        <div>
+          <div class="section-kicker">${String(n).padStart(2, '0')} / Contact</div>
+          <h2>${esc(c.heading || 'Get in touch')}</h2>
+          <p>${md(c.text)}</p>
+        </div>
+        <div class="contact-actions">
+          ${L.email ? `<div class="email-row"><a href="mailto:${esc(L.email)}">${esc(L.email)}</a>
+            <button class="mini-btn" data-copy="${esc(L.email)}">${I.copy} Copy</button></div>
+            <a class="btn btn-primary" href="mailto:${esc(L.email)}">${I.send} Send an email</a>` : ''}
+          ${L.scholar ? `<a class="btn" href="${esc(safeUrl(L.scholar))}" target="_blank" rel="noopener">Google Scholar ${I.ext}</a>` : ''}
+          ${L.linkedin ? `<a class="btn" href="${esc(safeUrl(L.linkedin))}" target="_blank" rel="noopener">LinkedIn ${I.ext}</a>` : ''}
+          ${L.cv ? `<a class="btn" href="${esc(safeUrl(L.cv))}" target="_blank" rel="noopener">Download CV ${I.down}</a>` : ''}
+        </div>
+      </div>
+    `);
+}
+
+/* ================================================================ */
+/*  interactivity                                                   */
+/* ================================================================ */
+function buildNav(keys) {
+    const ul = document.getElementById('nav-links');
+    ul.innerHTML = keys.filter(k => !SECTIONS[k].hideInNav && document.getElementById(k))
+        .map(k => `<li><a href="#${k}" data-nav="${k}">${SECTIONS[k].nav || SECTIONS[k].label}</a></li>`).join('');
+}
+
+function applyDefaultTheme(def) {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (e) { }
+    if (!saved && (def === 'light' || def === 'dark')) document.documentElement.setAttribute('data-theme', def);
+}
+
+function currentTheme() {
+    const t = document.documentElement.getAttribute('data-theme');
+    if (t === 'light' || t === 'dark') return t;
+    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+        const ta = Object.assign(document.createElement('textarea'), { value: text });
+        document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+}
+
+function wireUp() {
+    // theme
+    document.getElementById('theme-toggle').onclick = () => {
+        const next = currentTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) { }
+    };
+
+    // mobile menu
+    const menuBtn = document.getElementById('menu-toggle');
+    const links = document.getElementById('nav-links');
+    menuBtn.onclick = () => {
+        const open = links.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open);
+    };
+    links.addEventListener('click', e => {
+        if (e.target.closest('a')) { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); }
+    });
+
+    // scroll: progress bar, nav border, scrollspy
+    const nav = document.getElementById('nav'), bar = document.getElementById('progress-bar');
+    const onScroll = () => {
+        const h = document.documentElement;
+        bar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`;
+        nav.classList.toggle('scrolled', h.scrollTop > 8);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const spy = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === e.target.id));
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+
+    // reveal on scroll + count-up
+    const rev = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('in');
+            e.target.querySelectorAll?.('[data-count]').forEach(countUp);
+            rev.unobserve(e.target);
+        });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(el => rev.observe(el));
+
+    // project filters
+    document.querySelectorAll('.filter').forEach(b => b.onclick = () => {
+        document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', x === b));
+        const f = b.dataset.filter;
+        document.querySelectorAll('.project').forEach(p => {
+            const show = f === '*' || p.dataset.cat === f;
+            p.classList.toggle('hidden', !show);
+            if (show) p.classList.add('in');
+        });
+    });
+
+    // project modal
+    const dlg = document.getElementById('project-modal');
+    document.getElementById('projects')?.addEventListener('click', e => {
+        const card = e.target.closest('[data-project]');
+        if (card) openProject(card.dataset.project);
+    });
+    dlg.addEventListener('click', e => {
+        if (e.target === dlg || e.target.closest('[data-close]')) dlg.close();
+        const go = e.target.closest('[data-goto]');
+        if (go) openProject(go.dataset.goto);
+    });
+    dlg.addEventListener('close', () => {
+        if (location.hash.startsWith('#project/')) history.replaceState(null, '', '#research');
+    });
+    document.addEventListener('keydown', e => {
+        if (!dlg.open) return;
+        if (e.key === 'ArrowRight') dlg.querySelector('.modal-nav button:last-child')?.click();
+        if (e.key === 'ArrowLeft') dlg.querySelector('.modal-nav button:first-child')?.click();
+    });
+    const openFromHash = () => {
+        const m = location.hash.match(/^#project\/(.+)$/);
+        if (m) openProject(decodeURIComponent(m[1]), false);
+    };
+    addEventListener('hashchange', openFromHash);
+    openFromHash();
+
+    // publications
+    drawPublications();
+    const search = document.getElementById('pub-search');
+    search?.addEventListener('input', drawPublications);
+    document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+        document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+        drawPublications();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === '/' && search && !/input|textarea/i.test(document.activeElement.tagName) && !dlg.open) {
+            e.preventDefault(); search.focus();
+            search.scrollIntoView({ block: 'center' });
+        }
+    });
+
+    // copy buttons (citations, email)
+    document.addEventListener('click', async e => {
+        const c = e.target.closest('[data-cite]');
+        if (c) { await copyText(citation(state.pubs[+c.dataset.cite])); toast('Citation copied'); }
+        const m = e.target.closest('[data-copy]');
+        if (m) { await copyText(m.dataset.copy); toast('Email address copied'); }
+    });
+
+    // scroll to hash target after async render
+    if (location.hash && !location.hash.startsWith('#project/')) {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+}
+
+function countUp(el) {
+    const raw = el.dataset.count;
+    const m = String(raw).match(/^(\d+)(.*)$/);
+    if (!m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const target = +m[1], suffix = m[2];
+    if (target < 2) return;
+    const t0 = performance.now(), dur = 1100;
+    const tick = now => {
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + suffix;
+        if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
+/* ================================================================ */
+/*  live reload — only when previewing on your own computer         */
+/* ================================================================ */
+function devLiveReload() {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+    const files = ['content.yml', 'publications.json', 'index.html', 'assets/css/site.css', 'assets/js/app.js', 'assets/js/hero.js'];
+    const last = {};
+    const check = async () => {
+        for (const f of files) {
+            try {
+                const r = await fetch(f, { cache: 'no-store' });
+                const txt = await r.text();
+                if (last[f] !== undefined && last[f] !== txt) {
+                    if (f.endsWith('.css')) {
+                        const link = document.querySelector('link[href^="assets/css/site.css"]');
+                        link.href = `assets/css/site.css?v=${Date.now()}`;
+                    } else {
+                        sessionStorage.setItem('scrollY', scrollY);
+                        location.reload();
+                        return;
+                    }
+                }
+                last[f] = txt;
+            } catch (e) { }
+        }
+        setTimeout(check, 1000);
+    };
+    const y = sessionStorage.getItem('scrollY');
+    if (y) { sessionStorage.removeItem('scrollY'); requestAnimationFrame(() => scrollTo(0, +y)); }
+    check();
+    console.info('%cLive reload on — edits to content.yml appear automatically.', 'color:#0f766e');
+}

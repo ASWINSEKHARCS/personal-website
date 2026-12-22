@@ -1,0 +1,492 @@
+# =====================================================================
+#  WEBSITE CONTENT — edit this file to update your site.
+# =====================================================================
+#  How it works:
+#   • Every section of the website is built from this file.
+#   • Edit text, save (or "Commit changes" on GitHub) and the site updates.
+#   • Lines starting with  #  are notes and are ignored.
+#   • Indentation matters: use SPACES (never tabs), keep items aligned.
+#   • If a value contains a colon followed by a space ( : ), wrap it in "quotes".
+#   • To add an item to a list, copy an existing item (from its "- " line
+#     down to the next one) and paste it where you want it to appear.
+#   • To hide a section, delete its items or set  show: false  where offered.
+#  Full guide: EDITING.md
+# =====================================================================
+
+profile:
+  name: Aswin Sekhar C S
+  short_name: Aswin                    # used in the browser tab and footer
+  role: Doctoral Researcher · Brain–Computer Interfaces
+  photo: assets/img/profile.jpg
+  location: Singapore
+  available: true                       # shows the "Open to collaboration" badge
+  available_text: Open to collaboration
+  tagline: >-
+    Building brain–computer interfaces and EEG-based diagnostics that turn
+    neural signals into clinically meaningful tools.
+  bio: >-
+    I am a direct PhD student at the Singapore Institute of Technology and a
+    Research Officer in the Department of Paediatric Neurology at KK Women's and
+    Children's Hospital. My work sits where neuroscience, biomedical signal
+    processing and machine learning meet — from EEG biomarkers of Alzheimer's
+    disease, depression and schizophrenia to motor-imagery BCIs for prosthetic
+    control. I enjoy taking ideas from the lab bench to working software and
+    hardware that clinicians can use.
+  interests:
+    - Brain–Computer Interfaces
+    - EEG / LFP Signal Processing
+    - Computational Neuroscience
+    - Deep Learning for Biosignals
+    - Clinical Neurotechnology
+    - Neurorehabilitation
+
+  # Leave a link empty ("") to hide its button/icon.
+  links:
+    email: aswinsek007@gmail.com
+    scholar: https://scholar.google.com/citations?user=4EihBncAAAAJ&hl=en
+    linkedin: ""
+    github: ""
+    orcid: ""
+    researchgate: ""
+    cv: ""                              # e.g. assets/Aswin_CV.pdf  (upload the PDF, then put its path here)
+
+# Headline numbers in the hero. Use either  value:  (you type the number)
+# or  auto:  (counted for you) — auto options: publications, projects,
+# awards, software, talks, open_source
+stats:
+  - label: Years in research
+    value: "5+"
+  - label: Publications
+    auto: publications
+  - label: Granted patent
+    value: "1"
+  - label: Research projects
+    auto: projects
+  - label: Awards & honours
+    auto: awards
+
+# ---------------------------------------------------------------------
+#  CURRENT POSITIONS (shown at the top of "About")
+# ---------------------------------------------------------------------
+positions:
+  - title: Direct PhD Student
+    org: Singapore Institute of Technology (SIT)
+    period: 2024 – Present
+    detail: Brain–Computer Interface domain
+    people:
+      - label: Supervisor
+        name: Prof. Vinod A Prasad
+        url: https://scholar.google.com.sg/citations?user=yhYd0_4AAAAJ&hl=en
+      - label: Co-supervisors
+        name: Dr Teo Jia Hui & Clin Assoc Prof Derrick Chan Wei Shih
+  - title: Research Officer
+    org: KK Women's and Children's Hospital (KKH)
+    period: 2024 – Present
+    detail: Department of Paediatric Neurology
+
+# ---------------------------------------------------------------------
+#  RESEARCH EXPERIENCE (timeline, newest first)
+# ---------------------------------------------------------------------
+experience:
+  - lab: Digital Health Innovation Lab
+    pi: Prof. Vinod A Prasad
+    place: SIT, Singapore
+    period: 2024 – Present
+  - lab: Biomedical Signal Processing Lab
+    pi: Dr Subha DP
+    place: NIT Calicut, Kerala
+    period: Jan – Mar 2024
+  - lab: Computational Neuroscience Lab
+    pi: Dr Chinnakkaruppan Adaikkan
+    place: Centre for Brain Research, IISc
+    period: May – Aug 2023
+  - lab: Biomedical Signal Processing Lab
+    pi: Dr Subha DP
+    place: NIT Calicut, Kerala
+    period: Jan – Apr 2023
+  - lab: Mechatronics Lab
+    pi: Dr Sudheer AP
+    place: NIT Calicut, Kerala
+    period: Dec 2022 – Apr 2023
+  - lab: Electronics & Communication Lab
+    pi: Dr Sudhish N George
+    place: NIT Calicut, Kerala
+    period: Sep – Dec 2022
+  - lab: Embedded Systems Lab
+    pi: Dr Raghu C V
+    place: NIT Calicut, Kerala
+    period: May – Aug 2022
+
+# ---------------------------------------------------------------------
+#  RESEARCH PROJECTS
+#   id:        short unique name, no spaces (used in shareable links)
+#   category:  used for the filter buttons — reuse the same words to group
+#   featured:  true puts the project first with a larger card
+#   image:     path to an image inside assets/img/
+# ---------------------------------------------------------------------
+projects:
+  - id: schizophrenia-depression
+    title: EEG-Based Diagnosis of Schizophrenia & Depression
+    subtitle: B.Tech final-year project · Patent granted
+    category: Clinical AI
+    featured: true
+    image: assets/img/depression.webp
+    pi: Dr Subha DP
+    institute: NIT Calicut & Govt. Medical College, Kozhikode
+    period: May 2023 – Apr 2024
+    summary: >-
+      Non-invasive detection and classification of Schizophrenia and Major
+      Depressive Disorder from EEG, packaged as a diagnostic tool for clinicians.
+    highlights:
+      - Built a precise, user-friendly diagnostic tool to aid neurologists and psychiatrists in the early detection of these conditions.
+      - Guided by Dr Subha DP, Biomedical Signal Processing Laboratory, Department of Electrical & Electronics Engineering, NIT Calicut.
+      - In collaboration with the Psychiatry Department, Government Medical College, Kozhikode.
+      - Published at IEEE INDISCON 2023 and granted Indian Patent No. 571912.
+    tags: [Deep Learning, EEG, LSTM, Clinical Psychiatry]
+
+  - id: alzheimers
+    title: Alzheimer's Brain Dynamics
+    subtitle: Complex network analysis · DST-SERB research internship
+    category: Neuroscience
+    featured: true
+    image: assets/img/alzheimers.webp
+    pi: Dr Subha DP
+    institute: NIT Calicut & SERB
+    period: Jan – Mar 2024
+    summary: >-
+      How brain dynamics change as Alzheimer's disease progresses from Mild
+      Cognitive Impairment, at rest and during cognitive tasks, using complex
+      network analysis.
+    highlights:
+      - Research internship under the Scientific Social Responsibility policy of a DST-SERB CRG research project.
+      - Built an EEG preprocessing pipeline comparing artifact-removal methods — TARA, ICA, wavelet denoising and simultaneous LPF/TVD.
+      - Benchmarked each method on SNR and RMSE to select the best pipeline for the data.
+    tags: [Python, MATLAB, Network Science, Signal Processing]
+
+  - id: neuro-software
+    title: Neural Signal Analysis Software
+    subtitle: LFP / EEG analysis & non-invasive brain stimulation
+    category: Neuroscience
+    image: assets/img/software.webp
+    pi: Dr Chinnakkaruppan Adaikkan
+    institute: Centre for Brain Research, IISc
+    period: May – Aug 2023
+    summary: >-
+      Two complementary projects in neural signal processing: understanding the
+      mechanism of non-invasive brain stimulation, and building an analysis tool
+      for neuroscientists.
+    highlights:
+      - Analysed intracranial EEG / local field potentials and extracellular spike data to study the neural mechanism of non-invasive brain stimulation.
+      - Developed "Feature Analyzer", a software application that automates temporal, spectral and spectro-temporal feature extraction from EEG and LFP.
+      - The work contributed to a publication in Alzheimer's Research & Therapy.
+      - Won First Prize for Best Research Poster at the CBR Poster Symposium 2023, IISc.
+    tags: [Python, GUI, Spike Sorting, Statistics]
+
+  - id: prosthetics
+    title: Mind-Controlled Prosthetics
+    subtitle: Motor-imagery brain–computer interface
+    category: BCI & Neurotech
+    featured: true
+    image: assets/img/bci.webp
+    pi: Dr Sudheer AP & Asst. Prof. Meby Mathew
+    institute: NIT Calicut
+    period: Dec 2022 – Apr 2023
+    summary: >-
+      A deep-learning EEG motor-imagery decoder driving a prosthetic
+      wrist-hand in real time.
+    highlights:
+      - Built an LSTM model to predict and classify motor-imagery EEG signals.
+      - Integrated the model into a hardware control loop using NodeMCU, servo motors and Arduino.
+      - Contributed to a journal paper in Robotica (Cambridge University Press).
+      - In collaboration with Asst. Prof. Meby Mathew, Amal Jyothi College of Engineering.
+    tags: [LSTM, Motor Imagery, Embedded Systems, Robotics]
+
+  - id: ischemic-stroke
+    title: Ischemic Stroke Classification
+    subtitle: EMG analysis for closed-loop rehabilitation
+    category: BCI & Neurotech
+    image: assets/img/eeg.webp
+    pi: Dr Sudheer AP & Shahid (PhD)
+    institute: NIT Calicut & Govt. Medical College, Kozhikode
+    period: Ongoing
+    summary: >-
+      Detecting and classifying ischemic stroke from EMG, with a closed-loop
+      feedback system to support recovery.
+    highlights:
+      - Nonlinear features derived from EMG will drive a closed-loop system giving feedback to people recovering from stroke.
+      - Guided by Dr Sudheer AP and PhD scholar Shahid, Mechatronics Laboratory, NIT Calicut.
+      - In collaboration with Government Medical College, Kozhikode (ethics clearance in progress).
+    tags: [EMG, Nonlinear Dynamics, Closed-Loop Systems, Rehabilitation]
+
+  - id: security
+    title: Contactless Biometric Security
+    subtitle: Face recognition on embedded hardware
+    category: Robotics & Embedded
+    image: assets/img/nn.webp
+    pi: Dr Sudhish N George
+    institute: NIT Calicut
+    period: Sep – Dec 2022
+    summary: >-
+      A contactless face-recognition access system built during the COVID-19
+      pandemic.
+    highlights:
+      - Face recognition with OpenCV and Histogram of Oriented Gradients, using 128 measurements per face.
+      - 99.38% recognition accuracy from a single reference image per person.
+      - Deployed on NodeMCU with a camera, solenoid door lock and speaker.
+    tags: [Computer Vision, OpenCV, IoT]
+
+  - id: cardiac-iot
+    title: Cardiac VO₂ Max Monitor
+    subtitle: IoT medical instrumentation
+    category: Robotics & Embedded
+    image: assets/img/eeg.webp
+    pi: Dr Raghu C V
+    institute: NIT Calicut
+    period: May – Aug 2022
+    summary: >-
+      A portable mask-based device estimating VO₂ max of cardiac patients for
+      remote post-surgical monitoring.
+    highlights:
+      - Monitors post-angiogram patients via real-time VO₂ max, VCO₂ max and breathing flow rate.
+      - Integrates oxygen, carbon-dioxide and flow-rate sensors, with Python-based processing.
+      - IoT design lets doctors review the readings in real time.
+    tags: [IoT, Medical Sensors, Python]
+
+  - id: swab-manipulator
+    title: Swab-Collecting Manipulator
+    subtitle: Robotics Interest Group, NIT Calicut
+    category: Robotics & Embedded
+    image: assets/img/bci.webp
+    pi: RIG Team
+    institute: NIT Calicut
+    period: 2020 – 2021
+    summary: >-
+      A robotic manipulator that collects nasal swabs, built in response to
+      COVID-19.
+    highlights:
+      - Detects the nose with OpenCV; flex sensors in the gripper give feedback for precise swab insertion.
+      - Includes an integrated automated sanitising station.
+    tags: [Robotics, OpenCV, Control Systems]
+
+  - id: riggu-robot
+    title: RIGGU — Semi-Humanoid Assistant
+    subtitle: Biomedical assistant robot
+    category: Robotics & Embedded
+    image: assets/img/nn.webp
+    pi: RIG Team
+    institute: NIT Calicut
+    period: 2021
+    summary: >-
+      A semi-humanoid robot that assists medical staff and patients.
+    highlights:
+      - SLAM-based navigation on a differential-drive base.
+      - Detects and recognises objects, faces and speech; tracks faces and follows voice commands.
+      - Smartphone chatbot interface; runs on NVIDIA Jetson with Python.
+    tags: [NVIDIA Jetson, SLAM, HRI]
+
+# ---------------------------------------------------------------------
+#  PUBLICATIONS
+#   The list itself comes from publications.json, refreshed weekly from
+#   Google Scholar. Add anything Scholar is missing under  manual:  below.
+# ---------------------------------------------------------------------
+publications:
+  scholar_url: https://scholar.google.com/citations?user=4EihBncAAAAJ&hl=en
+  # Your name as it appears in author lists — these get highlighted in bold.
+  highlight_names:
+    - Aswin Sekhar C S
+    - CS Aswin Sekhar
+    - Aswin Sekhar
+  manual: []
+  # Example of a manual entry (remove the leading "# " to use it):
+  # manual:
+  #   - title: My new paper
+  #     authors: Aswin Sekhar C S, A Coauthor
+  #     venue: Journal of Neural Engineering
+  #     year: 2026
+  #     type: Journal Article          # Journal Article | Conference Paper | Patent | Preprint
+  #     link: https://doi.org/...
+
+# ---------------------------------------------------------------------
+#  SOFTWARE & OPEN SOURCE
+# ---------------------------------------------------------------------
+software:
+  - name: BrainDetect
+    kind: EEG diagnostic software
+    description: >-
+      Standalone application that automates EEG analysis to classify patients
+      as Schizophrenia, Major Depressive Disorder or healthy controls.
+    org: NIT Calicut
+    badge: Indian Patent No. 571912
+    link: ""
+  - name: Feature Analyzer
+    kind: Time-series analysis software
+    description: >-
+      Automates temporal, spectral and spectro-temporal feature extraction from
+      EEG and LFP recordings for neuroscientists and neurologists.
+    org: Centre for Brain Research, IISc
+    badge: Used in Alzheimer's Research & Therapy
+    link: ""
+
+open_source:
+  - name: Jeffries–Matusita Distance
+    description: Statistical distance measure for feature selection and classification.
+    platform: MATLAB Central
+    year: 2024
+    link: https://www.mathworks.com/matlabcentral/fileexchange/159828-jeffries-matusita-distance
+  - name: Corrected (Un-damped) Autocorrelation Function
+    description: Enhanced autocorrelation function for time-series analysis.
+    platform: MATLAB Central
+    year: 2023
+    link: https://www.mathworks.com/matlabcentral/fileexchange/133777-corrected-un-damped-autocorrelation-function-acf
+  - name: Normal Distribution Analyser
+    description: Analyse and visualise normal distributions in datasets.
+    platform: MATLAB Central
+    year: 2023
+    link: https://www.mathworks.com/matlabcentral/fileexchange/134032-normal-distribution-analyser
+
+# ---------------------------------------------------------------------
+#  HONOURS & AWARDS (newest first)
+#   metric: optional highlighted number, e.g. "20 of 4,650"
+# ---------------------------------------------------------------------
+awards:
+  - title: Joint Direct PhD Offer — Brain–Computer Interfaces
+    org: KK Women's and Children's Hospital & Singapore Institute of Technology
+    date: Apr 2024
+    kind: Fellowship
+  - title: Best Research Poster — First Prize
+    org: CBR Poster Symposium 2023, Centre for Brain Research, IISc Bangalore
+    date: Jul 2023
+    kind: Research
+    note: 'Poster: "Computing and Controlling the Brain Waves"'
+  - title: CBR Research & Innovation Award (CBRAIN)
+    org: Centre for Brain Research, IISc Bangalore
+    date: May 2023
+    kind: Research
+    metric: 20 selected of 4,650
+  - title: ABU Robocon 2023 — National Round
+    org: Asia-Pacific Robot Contest, IIT Delhi
+    date: 2023
+    kind: Competition
+    note: Electrical section lead for the NIT Calicut team, which outperformed IIT and NIT teams.
+  - title: Central Sector Scholarship
+    org: Government of India
+    date: 2020 – Present
+    kind: Scholarship
+    note: Merit scholarship for students scoring above 96% in Higher Secondary.
+  - title: Toycathon 2021 — Grand Finalist
+    org: AatmaNirbhar Bharat Abhiyan, Government of India
+    date: May 2021
+    kind: Competition
+    metric: Finalist among 133,113 participants
+    note: Team "Time Benders" built an educational smartphone game on Indian history.
+
+# ---------------------------------------------------------------------
+#  TALKS & TEACHING (newest first)
+# ---------------------------------------------------------------------
+talks:
+  - title: Invited talk — IEEE Signal Processing Society, Kerala Chapter
+    venue: Federal Institute of Science and Technology
+    date: 28 Sep 2024
+    kind: Guest Speaker
+  - title: Invited talk — IEEE Signal Processing Society, Kerala Chapter
+    venue: Mar Athanasius College of Engineering
+    date: 14 Apr 2024
+    kind: Guest Speaker
+  - title: Introduction to Machine Learning & Deep Learning
+    venue: SANKETH'23 Workshop, NIT Calicut
+    date: Apr 2023
+    kind: Workshop Lecturer
+  - title: Introduction to Robotics
+    venue: ORIGO'22 Workshop, NIT Calicut
+    date: Jun 2022
+    kind: Workshop Lecturer
+
+# ---------------------------------------------------------------------
+#  LEADERSHIP & SERVICE (newest first)
+# ---------------------------------------------------------------------
+leadership:
+  - role: Program & Project Lead
+    org: Robotics Interest Group (RIG), NIT Calicut
+    period: Feb 2023 – Feb 2024
+  - role: Electrical Section Team Lead
+    org: ABU Robocon 2023, NIT Calicut team
+    period: Dec 2022 – May 2023
+  - role: Control Systems Workshop Lead
+    org: Tathva'22, RIG NIT Calicut
+    period: Oct 2022
+  - role: Department Website Content Manager
+    org: Dept. of Electronics & Communication Engineering, NIT Calicut
+    period: Aug 2022
+  - role: Student Technical Member
+    org: Robotics Interest Group (RIG), NIT Calicut
+    period: Jun 2021 – Feb 2023
+  - role: National Service Scheme Volunteer
+    org: St John's Model HSS, Kerala
+    period: May 2018 – May 2020
+
+# ---------------------------------------------------------------------
+#  EDUCATION (newest first)
+# ---------------------------------------------------------------------
+education:
+  - degree: Direct PhD — Brain–Computer Interfaces
+    school: Singapore Institute of Technology
+    place: Singapore
+    period: 2024 – Present
+    detail: Supervisor — Prof. Vinod A Prasad
+  - degree: B.Tech, Electronics & Communication Engineering
+    school: National Institute of Technology Calicut
+    place: Kerala, India
+    period: 2020 – 2024
+    detail: First Class with Distinction
+  - degree: Higher Secondary
+    school: St John's Model HSS
+    place: Kerala, India
+    period: 2018 – 2020
+    detail: Central Sector Scholarship recipient (>96%)
+  - degree: Secondary School (CBSE)
+    school: Lourdes Mount Public School
+    place: Kerala, India
+    period: 2018
+    detail: 95%
+
+# ---------------------------------------------------------------------
+#  SKILLS (group name → list)
+# ---------------------------------------------------------------------
+skills:
+  - group: Signal Processing & ML
+    items: [Python, MATLAB, Deep Learning, Machine Learning, EEG / LFP / EMG analysis, OpenCV]
+  - group: Programming & Systems
+    items: [C / C++, Arduino, NodeMCU, NVIDIA Jetson, IoT protocols]
+  - group: Neuro Tools
+    items: [SpikeSort 3D, NeuraView, "Artifact removal (ICA, TARA, wavelets)"]
+  - group: Design & Simulation
+    items: [SolidWorks, Fusion 360, LTspice, Multisim, Proteus, PCB design]
+  - group: Professional
+    items: [Research strategy, Technical lecturing, Project coordination, Team leadership]
+
+# ---------------------------------------------------------------------
+#  CONTACT
+# ---------------------------------------------------------------------
+contact:
+  heading: Let's work together
+  text: >-
+    I'm always happy to talk about brain–computer interfaces, EEG analytics,
+    clinical collaborations or speaking opportunities.
+
+# ---------------------------------------------------------------------
+#  SITE SETTINGS
+# ---------------------------------------------------------------------
+site:
+  # Turn whole sections on/off (true/false) and change their order by
+  # moving lines up or down.
+  sections:
+    about: true
+    research: true
+    publications: true
+    software: true
+    awards: true
+    talks: true
+    education: true
+    skills: true
+    contact: true
+  default_theme: auto                  # auto | light | dark
