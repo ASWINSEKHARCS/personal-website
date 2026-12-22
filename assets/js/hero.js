@@ -620,7 +620,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
                 ctx.globalAlpha = 1;
             }
         }
-        label('NEURAL DECODER', NN[1].x, -40 - 78, 'center', s, px, 9.5, C.ink);
+        label('DEEP-LEARNING DECODER', NN[1].x, -40 - 78, 'center', s, px, 9.5, C.ink);
         label('CNN-LSTM → attention index', NN[1].x, -40 + 80, 'center', s * .8, px, 9);
     }
 

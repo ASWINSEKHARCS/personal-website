@@ -20,7 +20,7 @@ profile:
   hero_focus:                           # research areas listed under your role on the first screen
     - Brain–Computer Interfaces
     - Generative AI for Biomedical Signals
-    - Deep Learning
+    - Deep Learning for Neural Signal Processing
     - Neurodegenerative Disorders
     - Clinical Neurorehabilitation and Neurotechnology
     - Robotics
@@ -510,7 +510,7 @@ education:                             # logo: optional; schools without one sho
 # ---------------------------------------------------------------------
 skills:
   - group: Signal Processing & ML
-    items: [Python, MATLAB, Machine & Deep Learning, EEG / LFP / EMG analysis, OpenCV]
+    items: [Python, MATLAB, Deep Learning, Machine Learning, EEG / LFP / EMG analysis, OpenCV]
   - group: Programming & Systems
     items: [C / C++, Arduino, NodeMCU, NVIDIA Jetson, IoT protocols]
   - group: Neuro Tools
