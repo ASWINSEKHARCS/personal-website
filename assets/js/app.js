@@ -229,12 +229,12 @@ function renderExperience(exp) {
               ${showYear ? `<span class="xp-year">${esc(y)}</span>` : ''}
               <span class="xp-period">${esc(e.period)}</span>
             </div>
-            <div class="xp-node${logos.length ? '' : ' plain'}">${logos.length
-                ? `<img src="${esc(logos[0])}" alt="${esc(inst)} logo" loading="lazy">` : ''}</div>
+            <div class="xp-node${logos.length ? (logos.length > 1 ? ' multi' : '') : ' plain'}">${logos.map(l =>
+                `<img src="${esc(l)}" alt="" loading="lazy">`).join('')}</div>
             <div class="xp-card">
               <span class="xp-period xp-period-m">${esc(e.period)}</span>
               <h4>${esc(e.lab)}${cur ? '<span class="xp-current">Current</span>' : ''}</h4>
-              <p class="xp-inst">${logos.slice(1).map(l => `<img class="xp-mini" src="${esc(l)}" alt="" loading="lazy">`).join('')}<strong>${esc(inst)}</strong>${where.length ? ` · ${esc(where.join(', '))}` : ''}</p>
+              <p class="xp-inst"><strong>${esc(inst)}</strong>${where.length ? `<span>· ${esc(where.join(', '))}</span>` : ''}</p>
               ${e.pi ? `<p class="xp-pi"><span>PI</span>${esc(e.pi)}</p>` : ''}
             </div>
           </li>`;

@@ -2525,6 +2525,24 @@ main,
     object-fit: contain;
 }
 
+.xp-node.multi {
+    height: auto;
+    margin-bottom: 18px;
+    gap: 4px;
+    padding: 6px 0;
+}
+
+.xp-node.multi img {
+    width: 82%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.xp-node.multi img + img {
+    padding-top: 4px;
+    border-top: 1px solid #e3e6e4;
+}
+
 .xp-node.plain {
     width: 16px;
     height: 16px;
@@ -2573,19 +2591,12 @@ main,
     color: var(--muted);
 }
 
+.xp-inst span { white-space: nowrap; }
+
 .xp-inst strong {
     font-weight: 600;
     color: var(--text);
     opacity: .85;
-}
-
-.xp-mini {
-    height: 22px;
-    width: auto;
-    margin-right: 6px;
-    padding: 2px 4px;
-    border-radius: 6px;
-    background: #fff;
 }
 
 .xp-pi {

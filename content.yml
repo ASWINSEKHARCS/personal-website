@@ -108,7 +108,8 @@ experience:
   - lab: Computational Neuroscience Lab
     pi: Dr Chinnakkaruppan Adaikkan
     place: Centre for Brain Research, IISc
-    logo:                               # add the CBR logo file here when available, e.g. assets/img/labs/cbr.png
+    logo:
+      - assets/img/labs/cbr.webp
       - assets/img/labs/iisc.webp
     period: May – Aug 2023
   - lab: Biomedical Signal Processing Lab
