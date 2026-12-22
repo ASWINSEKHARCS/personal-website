@@ -582,71 +582,36 @@ main,
     margin-bottom: 10px;
 }
 
-.hf-stage {
+/* rolling line: all areas share one grid cell, so the height never jumps */
+.hf-roll {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    overflow: hidden;
+}
+
+.hf-roll li {
+    grid-area: 1 / 1;
+    align-self: start;
     font-family: var(--serif);
     font-size: clamp(22px, 2.2vw, 30px);
-    line-height: 1.2;
+    line-height: 1.25;
     letter-spacing: -.01em;
     color: var(--ink);
-}
-
-.hf-word {
-    display: inline-block;
-    transform-origin: 0 0;
-    will-change: transform, opacity;
-}
-
-/* separators sit before each area; the ones that land at the start of a
-   wrapped line are tucked outside the clip, so lines never begin or end with a dot */
-.hf-row {
-    list-style: none;
-    margin: 0 0 0 -24px;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: 4px;
-    clip-path: inset(-4px -4px -4px 24px);
-    font-size: clamp(14px, 1.1vw, 15.5px);
-    line-height: 1.5;
-    color: var(--ink-2);
-}
-
-.hf-row li {
-    white-space: nowrap;
-}
-
-.hf-row li::before {
-    content: "·";
-    display: inline-block;
-    width: 24px;
-    text-align: center;
-    color: var(--accent);
-    font-weight: 700;
-}
-
-/* while animating, areas stay invisible until they land in the row */
-.hero-focus.animating .hf-row li {
-    color: transparent;
-}
-
-.hero-focus.animating .hf-row li::before {
     opacity: 0;
+    transform: translateY(70%);
+    transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
 
-.hero-focus.animating .hf-row li.in {
-    color: inherit;
-    transition: color .25s;
-}
-
-.hero-focus.animating .hf-row li.in::before {
+.hf-roll li.on {
     opacity: 1;
-    transition: opacity .25s;
+    transform: none;
 }
 
-@media (max-width: 760px) {
-    .hf-row li {
-        white-space: normal;
-    }
+.hf-roll li.out {
+    opacity: 0;
+    transform: translateY(-70%);
 }
 
 .hero-actions {
@@ -2215,6 +2180,70 @@ main,
     background: color-mix(in srgb, var(--surface) 70%, transparent);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
+}
+
+/* ---------- About: readable intro panel + research focus line ---------- */
+.about-intro {
+    padding: clamp(20px, 2.4vw, 30px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+}
+
+.about-intro .bio {
+    margin: 0;
+}
+
+.about-focus {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.af-label {
+    display: block;
+    font: 500 11.5px/1 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+}
+
+/* dots sit before each area; ones landing at the start of a wrapped line are clipped */
+.focus-line {
+    list-style: none;
+    margin: 0 0 0 -22px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    clip-path: inset(-4px -4px -4px 22px);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.focus-line li {
+    white-space: nowrap;
+}
+
+.focus-line li::before {
+    content: "·";
+    display: inline-block;
+    width: 22px;
+    text-align: center;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+@media (max-width: 560px) {
+    .focus-line li {
+        white-space: normal;
+    }
 }
 
 /* ---------- adaptive sizing for the window it is opened in ----------

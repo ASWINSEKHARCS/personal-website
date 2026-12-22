@@ -92,7 +92,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
         const hr = hero.getBoundingClientRect();
         heroOut = clamp(-hr.top / (hr.height * .7));
         const base = 1;
-        const behind = C === DARK ? .6 : .5;
+        const behind = C === DARK ? .4 : .32;
         canvas.style.opacity = lerp(base, behind, heroOut).toFixed(3);
     }
     addEventListener('scroll', readScroll, { passive: true });
@@ -361,8 +361,6 @@ export function startBackdrop({ canvas, hero, anchors }) {
             const la = k * (1 - ramp(stage, 1.6, 2.2));
             if (la > 0) label(name, x, y - 14 * px, 'center', la, px, 10);
         });
-        const ca = s * (1 - ramp(stage, 1.8, 2.3));
-        if (ca > 0) label('EEG CAP · 10–20 SYSTEM', 0, -190, 'center', ca, px, 11, C.neural);
     }
 
     /* ---------- cables, amplifier, traces ---------- */

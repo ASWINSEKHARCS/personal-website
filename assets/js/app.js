@@ -170,8 +170,7 @@ function renderHero(d) {
           <p class="hero-role">${esc(p.role)}</p>
           ${focus.length ? `<div class="hero-focus">
             <div class="hf-label">Research focus</div>
-            <div class="hf-stage" aria-hidden="true"></div>
-            <ul class="hf-row">${focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+            <ul class="hf-roll">${focus.map((f, i) => `<li${i === 0 ? ' class="on"' : ''}>${esc(f)}</li>`).join('')}</ul>
           </div>` : ''}
           <div class="hero-actions">
             <a class="btn btn-primary" href="#research">View research ${I.arrow}</a>
@@ -189,56 +188,19 @@ function renderHero(d) {
     </section>`;
 }
 
-// Hero research focus: each area appears large, then glides down into its
-// place in the row underneath. Runs once; the finished row stays.
+// Hero research focus: one area at a time, rolling up to the next.
 function rotateFocus() {
-    const box = document.querySelector('.hero-focus');
-    if (!box) return;
-    const stage = box.querySelector('.hf-stage');
-    const items = [...box.querySelectorAll('.hf-row li')];
-    if (!items.length || matchMedia('(prefers-reduced-motion: reduce)').matches || !stage.animate) return;
-
-    const wait = ms => new Promise(r => setTimeout(r, ms));
-    // reserve room for the longest area so nothing below jumps
-    stage.style.minHeight = Math.max(...items.map(li => {
-        stage.textContent = li.textContent;
-        return stage.offsetHeight;
-    })) + 14 + 'px';
-    stage.textContent = '';
-    box.classList.add('animating');
-
-    (async () => {
-        await wait(500);
-        for (const li of items) {
-            const word = document.createElement('span');
-            word.className = 'hf-word';
-            word.textContent = li.textContent;
-            stage.replaceChildren(word);
-            await word.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-                { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }).finished;
-            await wait(850);
-            const range = document.createRange();
-            range.selectNodeContents(li);                      // the text only, not the separator
-            const from = word.getBoundingClientRect(), to = range.getClientRects()[0] || li.getBoundingClientRect();
-            const fs = el => parseFloat(getComputedStyle(el).fontSize);
-            const k = fs(li) / fs(word);
-            const dy = to.top + (to.height - from.height * k) / 2 - from.top;
-            await word.animate([
-                { transform: 'none', opacity: 1 },
-                { transform: `translate(${to.left - from.left}px, ${dy}px) scale(${k})`, opacity: .9 },
-            ], { duration: 650, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).finished;
-            li.classList.add('in');
-            word.remove();
-        }
-        // all areas are in place: close the large slot
-        stage.animate([{ height: stage.offsetHeight + 'px' }, { height: '0px' }],
-            { duration: 500, easing: 'cubic-bezier(.65,0,.35,1)' });
-        stage.style.minHeight = '0px';
-        stage.style.height = '0px';
-        await wait(500);
-        box.classList.remove('animating');
-        box.classList.add('done');
-    })();
+    const items = [...document.querySelectorAll('.hf-roll li')];
+    if (items.length < 2) return;
+    let i = 0;
+    setInterval(() => {
+        if (document.hidden) return;
+        const cur = items[i];
+        cur.classList.replace('on', 'out');
+        setTimeout(() => cur.classList.remove('out'), 700);
+        i = (i + 1) % items.length;
+        items[i].classList.add('on');
+    }, 2800);
 }
 
 function autoStat(kind, d) {
@@ -296,8 +258,13 @@ function renderAbout(d, n, alt) {
           </figcaption>
         </figure>
         <div class="about-main">
-          <p class="bio reveal">${md(p.bio)}</p>
-          <div class="chips reveal">${list(p.interests).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+          <div class="about-intro reveal">
+            <p class="bio">${md(p.bio)}</p>
+            ${list(p.hero_focus).length ? `<div class="about-focus">
+              <span class="af-label">Research focus</span>
+              <ul class="focus-line">${list(p.hero_focus).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+            </div>` : `<div class="chips">${list(p.interests).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>`}
+          </div>
           ${stats ? `<div class="about-stats reveal">${stats}</div>` : ''}
           <div class="positions reveal">${positions}</div>
         </div>
