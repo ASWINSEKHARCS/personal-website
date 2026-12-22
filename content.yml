@@ -97,7 +97,7 @@ positions:
 experience:
   - lab: Digital Health Innovation Lab
     pi: Prof. Vinod A Prasad
-    place: SIT, Singapore
+    place: Singapore Institute of Technology, Singapore
     period: 2024 – Present
     logo:                                    # optional: one logo or a list, shown on the right
       - assets/img/labs/bmi-systems.webp
@@ -105,7 +105,7 @@ experience:
       - assets/img/labs/singhealth.webp
   - lab: Biomedical Signal Processing Lab
     pi: Dr Subha DP
-    place: NIT Calicut, India
+    place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Jan 2024 – Mar 2024
   - lab: Computational Neuroscience Lab
@@ -117,22 +117,22 @@ experience:
     period: May 2023 – Aug 2023
   - lab: Biomedical Signal Processing Lab
     pi: Dr Subha DP
-    place: NIT Calicut, India
+    place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Jan 2023 – Apr 2023
   - lab: Mechatronics Lab
     pi: Dr Sudheer AP
-    place: NIT Calicut, India
+    place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Dec 2022 – Apr 2023
   - lab: Electronics & Communication Lab
     pi: Dr Sudhish N George
-    place: NIT Calicut, India
+    place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: Sep 2022 – Dec 2022
   - lab: Embedded Systems Lab
     pi: Dr Raghu C V
-    place: NIT Calicut, India
+    place: National Institute of Technology Calicut, India
     logo: assets/img/labs/nit-calicut.webp
     period: May 2022 – Aug 2022
 
