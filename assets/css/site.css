@@ -1940,7 +1940,7 @@ main,
 }
 
 .edu-body h3 {
-    margin-top: 8px;
+    margin-top: 6px;
     font-family: var(--serif);
     font-size: 21px;
     font-weight: 500;
@@ -1955,7 +1955,7 @@ main,
 }
 
 .edu-school {
-    margin-top: 10px;
+    margin-top: 6px;
     font-size: 14px;
     color: var(--text);
     opacity: .88;
@@ -1969,7 +1969,7 @@ main,
 
 .edu-detail {
     display: inline-block;
-    margin-top: 12px;
+    margin-top: 10px;
     padding: 5px 10px;
     border-radius: 8px;
     background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
@@ -1978,32 +1978,8 @@ main,
     color: var(--text);
 }
 
-/* desktop: every kind of text sits on the same row across the columns */
 @media (min-width: 901px) {
-    .edu-line {
-        grid-auto-flow: column;
-        grid-template-rows: repeat(6, auto);
-        row-gap: 0;
-    }
-
-    .edu-step {
-        display: grid;
-        grid-row: span 6;
-        grid-template-rows: subgrid;
-    }
-
-    .edu-body { display: contents; }
-
-    .edu-logo { margin-bottom: 18px; }
-    .edu-body h3 { align-self: start; }
-    .edu-field { align-self: start; }
-    .edu-school { align-self: start; }
-}
-
-.edu-field:empty { display: none; }
-
-@media (min-width: 901px) {
-    .edu-field:empty { display: block; }
+    .edu-logo { margin-bottom: 16px; }
 }
 
 /* tablets and phones: vertical timeline */
