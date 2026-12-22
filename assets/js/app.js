@@ -1,7 +1,9 @@
 // Builds the whole site from content.yml (+ publications.json).
 // You should not need to edit this file to change content — edit content.yml.
 
-import { startHeroTraces } from './hero.js';
+import { startHero, MODES as HERO_MODES, REGIONS as HERO_REGIONS } from './hero.js';
+
+const CH_COUNT = 7;
 
 const SECTIONS = {
     about: { label: 'About', render: renderAbout },
@@ -61,7 +63,7 @@ async function boot() {
         `© ${new Date().getFullYear()} ${esc(p.name || '')}` +
         (updated ? ` · Updated ${new Date(updated).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}` : '');
 
-    startHeroTraces(document.querySelector('.hero'));
+    startHero(document.querySelector('.hero'), { head: data.profile?.photo_head });
     wireUp();
     devLiveReload();
 }
@@ -168,17 +170,28 @@ function renderHero(d) {
     ].filter(s => s[1]).map(([k, u, label]) =>
         `<a href="${esc(safeUrl(u))}"${extAttrs(u)} aria-label="${label}" title="${label}">${I[k === 'email' ? 'mail' : k]}</a>`).join('');
 
-    const stats = list(d.stats).map(s => {
+    const statColors = ['#5eead4', '#38bdf8', '#a78bfa', '#f472b6', '#fb923c', '#facc15'];
+    const stats = list(d.stats).map((s, i) => {
         const v = s.auto ? autoStat(s.auto, d) : s.value;
-        return `<div class="stat"><div class="stat-value" data-count="${esc(v)}">${esc(v)}</div><div class="stat-label">${esc(s.label)}</div></div>`;
+        return `<div class="stat" style="--sc:${statColors[i % statColors.length]}"><div class="stat-value" data-count="${esc(v)}">${esc(v)}</div><div class="stat-label">${esc(s.label)}</div></div>`;
     }).join('');
 
+    const modes = Object.entries(HERO_MODES).map(([k, m]) =>
+        `<button class="mode" type="button" data-mode="${k}" aria-pressed="false" style="--mc:${m.color}"><i></i>${esc(m.label)} <span class="mono" style="opacity:.7">${esc(m.sub)}</span></button>`).join('');
+    const regions = Object.entries(HERO_REGIONS).map(([k, r]) =>
+        `<button class="region" type="button" data-region="${k}" style="--rc:${r.color}"><i></i>${esc(r.label)}</button>`).join('');
+
     return `<section class="hero" id="top">
-      <div class="container">
-        <div class="hero-inner">
-          <div class="reveal">
+      <div class="hero-stage">
+        <div class="hero-bg" aria-hidden="true">
+          <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+          <div class="hero-dots"></div><div class="hero-spot"></div>
+        </div>
+        <div class="container hero-layout">
+
+          <div class="panel intro reveal">
             <div class="eyebrow">${p.available ? '<span class="status-dot"></span>' : ''}${esc(p.available ? (p.available_text || 'Available') : (p.location || ''))}</div>
-            <h1>${esc(p.name)}</h1>
+            <h1>${esc(p.name).replace(/ (?=\S{1,2}(\s|$))/g, '\u00a0')}</h1>
             <p class="hero-role">${esc(p.role)}</p>
             <p class="hero-tagline">${md(p.tagline)}</p>
             <div class="hero-actions">
@@ -188,18 +201,41 @@ function renderHero(d) {
             </div>
             <div class="socials">${socials}</div>
           </div>
-          <div class="portrait reveal" style="--d:.1s">
-            <div class="portrait-frame">
-              ${p.photo ? `<img src="${esc(p.photo)}" alt="Portrait of ${esc(p.name)}" width="400" height="500" fetchpriority="high">` : ''}
+
+          <div class="panel portrait-panel reveal" style="--d:.08s">
+            <div class="panel-head"><span class="live-dot"></span>Recording<span class="ph-right">${CH_COUNT}-ch montage · <span class="hover-word">hover</span> an electrode</span></div>
+            <div class="portrait-stage" id="portrait-stage">
+              ${p.photo ? `<img src="${esc(p.photo)}" alt="Portrait of ${esc(p.name)}" fetchpriority="high" draggable="false">` : ''}
+              <div class="scan" aria-hidden="true"></div>
+              <div class="portrait-glare" aria-hidden="true"></div>
+              <svg class="headset" id="headset" aria-hidden="true"></svg>
+              <div class="electrodes" id="electrodes"></div>
             </div>
-            ${pos.length ? `<div class="portrait-card">
-                <div class="k">Currently</div>
-                ${pos.map(x => `<div><strong>${esc(x.title)}</strong><br>${esc(x.org)}</div>`).join('')}
-            </div>` : ''}
+            ${pos.length ? `<div class="portrait-card">${pos.map(x => `<div><strong>${esc(x.title)}</strong>${esc(x.org)}</div>`).join('')}</div>` : ''}
           </div>
+
+          <div class="panel signals-panel reveal" style="--d:.12s">
+            <div class="panel-head"><span class="live-dot"></span>Live EEG<span class="ph-right"><span class="click-word">click</span> a trace to evoke</span></div>
+            <div class="modes" role="group" aria-label="Brain state">${modes}</div>
+            <canvas class="sig-canvas" id="sig-canvas" aria-hidden="true"></canvas>
+            <div class="sig-foot">
+              <div class="bands" id="bands" aria-hidden="true"></div>
+              <div class="readout" aria-live="polite">
+                <div class="k">BCI decoder <b id="conf-num">90%</b></div>
+                <p id="readout"></p>
+                <div class="conf"><span id="conf-bar"></span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel brain-panel reveal" style="--d:.16s">
+            <div class="panel-head">Cortical activity<span class="ph-right">drag · <span class="click-word">click</span></span></div>
+            <canvas class="brain-canvas" id="brain-canvas" aria-label="Interactive 3D brain" role="img"></canvas>
+            <div class="regions">${regions}</div>
+          </div>
+
+          ${stats ? `<div class="hero-stats reveal" style="--d:.2s">${stats}</div>` : ''}
         </div>
-        ${stats ? `<div class="stats reveal" style="--d:.15s">${stats}</div>` : ''}
-        <p class="hero-hint">↳ Move your cursor over the signals — click to send an evoked response.</p>
       </div>
     </section>`;
 }

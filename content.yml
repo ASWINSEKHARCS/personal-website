@@ -18,6 +18,10 @@ profile:
   short_name: Aswin                    # used in the browser tab and footer
   role: Doctoral Researcher · Brain–Computer Interfaces
   photo: assets/img/profile.jpg
+  # Where your head is in the photo, so the EEG headset sits on it.
+  # x / y = centre of the head (0–1 across / down the photo),
+  # rx / ry = half-width / half-height of the headset arc. Only change if you swap photos.
+  photo_head: { x: 0.49, y: 0.27, rx: 0.25, ry: 0.22 }
   location: Singapore
   available: true                       # shows the "Open to collaboration" badge
   available_text: Open to collaboration
