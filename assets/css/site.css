@@ -1926,6 +1926,10 @@ main,
     margin-top: 18px;
 }
 
+@media (min-width: 901px) {
+    .edu-body { margin-top: 0; }
+}
+
 .edu-when {
     display: flex;
     flex-wrap: wrap;
@@ -1972,6 +1976,34 @@ main,
     font-size: 12.5px;
     line-height: 1.4;
     color: var(--text);
+}
+
+/* desktop: every kind of text sits on the same row across the columns */
+@media (min-width: 901px) {
+    .edu-line {
+        grid-auto-flow: column;
+        grid-template-rows: repeat(6, auto);
+        row-gap: 0;
+    }
+
+    .edu-step {
+        display: grid;
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+    }
+
+    .edu-body { display: contents; }
+
+    .edu-logo { margin-bottom: 18px; }
+    .edu-body h3 { align-self: start; }
+    .edu-field { align-self: start; }
+    .edu-school { align-self: start; }
+}
+
+.edu-field:empty { display: none; }
+
+@media (min-width: 901px) {
+    .edu-field:empty { display: block; }
 }
 
 /* tablets and phones: vertical timeline */

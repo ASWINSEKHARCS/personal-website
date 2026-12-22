@@ -611,9 +611,9 @@ function renderEducation(d, n, alt) {
             <div class="edu-body">
               <span class="edu-when">${esc(x.period)}${cur ? '<span class="xp-current">Current</span>' : ''}</span>
               <h3>${esc(main)}</h3>
-              ${field.length ? `<p class="edu-field">${esc(field.join(', '))}</p>` : ''}
+              <p class="edu-field">${esc(field.join(', '))}</p>
               <p class="edu-school">${esc(x.school)}${x.place ? `<span>${esc(x.place)}</span>` : ''}</p>
-              ${x.detail ? `<p class="edu-detail">${md(x.detail)}</p>` : ''}
+              <div class="edu-extra">${x.detail ? `<p class="edu-detail">${md(x.detail)}</p>` : ''}</div>
             </div>
           </li>`;
         }).join('')}</ol>
