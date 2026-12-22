@@ -209,9 +209,7 @@ function rotateFocus() {
 // Research experience grouped by institution (the part of "place" before the comma),
 // newest first, with each group's logos, name and overall years.
 function renderExperience(exp) {
-    const year = e => ((e.period || '').match(/\b(?:19|20)\d{2}\b/) || [''])[0];
     const insts = new Set(exp.map(e => String(e.place || '').split(/\s*,\s*/)[0])).size;
-    let lastYear = '';
     return `<div class="xp reveal">
         <div class="xp-head">
           <h3 class="xp-title">Research experience</h3>
@@ -219,24 +217,17 @@ function renderExperience(exp) {
         </div>
         <ol class="xp-line">${exp.map(e => {
             const cur = /present/i.test(e.period || '');
-            const y = year(e), showYear = y && y !== lastYear;
-            lastYear = y || lastYear;
             const logos = [].concat(e.logo || []).filter(Boolean);
             const [inst, ...where] = String(e.place || '').split(/\s*,\s*/);
             return `
-          <li class="xp-item${cur ? ' now' : ''}${showYear ? ' first-of-year' : ''}">
-            <div class="xp-date">
-              ${showYear ? `<span class="xp-year">${esc(y)}</span>` : ''}
-              <span class="xp-period">${esc(e.period)}</span>
-            </div>
-            <div class="xp-node${logos.length ? (logos.length > 1 ? ' multi' : '') : ' plain'}">${logos.map(l =>
-                `<img src="${esc(l)}" alt="" loading="lazy">`).join('')}</div>
-            <div class="xp-card">
-              <span class="xp-period xp-period-m">${esc(e.period)}</span>
+          <li class="xp-item${cur ? ' now' : ''}">
+            <span class="xp-period">${esc(e.period)}</span>
+            <span class="xp-dot"></span>
+            <div class="xp-main">
               <h4>${esc(e.lab)}${cur ? '<span class="xp-current">Current</span>' : ''}</h4>
-              <p class="xp-inst"><strong>${esc(inst)}</strong>${where.length ? `<span>· ${esc(where.join(', '))}</span>` : ''}</p>
-              ${e.pi ? `<p class="xp-pi"><span>PI</span>${esc(e.pi)}</p>` : ''}
+              <p class="xp-meta"><strong>${esc(inst)}</strong>${where.length ? `<span class="xp-sep">${esc(where.join(', '))}</span>` : ''}${e.pi ? `<span class="xp-sep xp-pi">PI ${esc(e.pi)}</span>` : ''}</p>
             </div>
+            ${logos.length ? `<div class="xp-logos">${logos.map(l => `<span class="xp-logo"><img src="${esc(l)}" alt="" loading="lazy"></span>`).join('')}</div>` : ''}
           </li>`;
         }).join('')}</ol>
       </div>`;

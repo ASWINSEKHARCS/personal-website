@@ -104,19 +104,19 @@ experience:
     pi: Dr Subha DP
     place: NIT Calicut, Kerala
     logo: assets/img/labs/nit-calicut.webp
-    period: Jan – Mar 2024
+    period: Jan 2024 – Mar 2024
   - lab: Computational Neuroscience Lab
     pi: Dr Chinnakkaruppan Adaikkan
     place: Centre for Brain Research, IISc
     logo:
       - assets/img/labs/cbr.webp
       - assets/img/labs/iisc.webp
-    period: May – Aug 2023
+    period: May 2023 – Aug 2023
   - lab: Biomedical Signal Processing Lab
     pi: Dr Subha DP
     place: NIT Calicut, Kerala
     logo: assets/img/labs/nit-calicut.webp
-    period: Jan – Apr 2023
+    period: Jan 2023 – Apr 2023
   - lab: Mechatronics Lab
     pi: Dr Sudheer AP
     place: NIT Calicut, Kerala
@@ -126,12 +126,12 @@ experience:
     pi: Dr Sudhish N George
     place: NIT Calicut, Kerala
     logo: assets/img/labs/nit-calicut.webp
-    period: Sep – Dec 2022
+    period: Sep 2022 – Dec 2022
   - lab: Embedded Systems Lab
     pi: Dr Raghu C V
     place: NIT Calicut, Kerala
     logo: assets/img/labs/nit-calicut.webp
-    period: May – Aug 2022
+    period: May 2022 – Aug 2022
 
 # ---------------------------------------------------------------------
 #  RESEARCH PROJECTS
