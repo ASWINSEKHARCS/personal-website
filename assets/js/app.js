@@ -627,7 +627,7 @@ function renderSkills(d, n, alt) {
     const s = list(d.skills);
     if (!s.length) return '';
     return section('skills', alt, `
-      ${head(n, 'Skills', 'Methods & tools')}
+      ${head(n, '', 'Technical Skills & Tools')}
       <div class="skills reveal">${s.map(g => `
         <div class="skill-row"><h3>${esc(g.group)}</h3>
           <div class="chips">${list(g.items).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
