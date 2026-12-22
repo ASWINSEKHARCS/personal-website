@@ -1852,37 +1852,160 @@ main,
     }
 }
 
-/* ---------- education ---------- */
-.edu {
+/* ---------- education: left-to-right progression with logos ---------- */
+.edu-panel {
+    padding: clamp(22px, 3vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+}
+
+.edu-line {
+    --logo: 72px;
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 22px;
 }
 
-.edu-item {
-    padding: 22px;
+/* the rail runs through the logo tiles */
+.edu-line::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--logo) / 2);
+    /* stop at the centre of the last logo */
+    right: calc((100% - (var(--n, 4) - 1) * 22px) / var(--n, 4) - var(--logo) / 2);
+    top: calc(var(--logo) / 2 - 1px);
+    height: 2px;
+    background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--accent) 55%, var(--line)));
 }
 
-.edu-item:first-child {
+.edu-step {
+    position: relative;
+    min-width: 0;
+}
+
+.edu-logo {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--logo);
+    height: var(--logo);
+    padding: 8px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 0 0 6px var(--surface), 0 10px 22px -14px rgba(0, 0, 0, .55);
+}
+
+.edu-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.edu-logo.mono span {
+    font: 600 22px/1 var(--serif);
+    letter-spacing: .02em;
+    color: #1f2a2a;
+}
+
+.edu-step.now .edu-logo {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    box-shadow: 0 0 0 6px var(--surface), 0 0 0 9px var(--accent-soft), 0 0 26px rgba(var(--trace), .4);
 }
 
-.edu-item h3 {
-    font-family: var(--serif);
-    font-size: 20px;
-    margin: 10px 0 6px;
+.edu-body {
+    margin-top: 18px;
 }
 
-.edu-item .school {
-    font-size: 14.5px;
-    color: var(--ink-2);
-}
-
-.edu-item .detail {
-    margin-top: 10px;
-    font-size: 13.5px;
+.edu-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    font: 500 12px/1.3 var(--mono);
     color: var(--muted);
+}
+
+.edu-body h3 {
+    margin-top: 8px;
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.edu-field {
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-ink);
+}
+
+.edu-school {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text);
+    opacity: .88;
+}
+
+.edu-school span {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.edu-detail {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--text);
+}
+
+/* tablets and phones: vertical timeline */
+@media (max-width: 900px) {
+    .edu-line {
+        --logo: 56px;
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .edu-line::before {
+        left: calc(var(--logo) / 2 - 1px);
+        right: auto;
+        top: calc(var(--logo) / 2);
+        bottom: calc(var(--logo) / 2);
+        width: 2px;
+        height: auto;
+        background: linear-gradient(180deg, var(--line), color-mix(in srgb, var(--accent) 55%, var(--line)));
+    }
+
+    .edu-step {
+        display: grid;
+        grid-template-columns: var(--logo) minmax(0, 1fr);
+        column-gap: 16px;
+        padding-bottom: 22px;
+    }
+
+    .edu-step:last-child { padding-bottom: 0; }
+
+    .edu-logo { border-radius: 14px; padding: 6px; }
+    .edu-logo.mono span { font-size: 18px; }
+
+    .edu-body { margin-top: 2px; }
+    .edu-body h3 { font-size: 19px; }
 }
 
 /* ---------- skills ---------- */

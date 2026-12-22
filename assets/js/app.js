@@ -597,13 +597,27 @@ function renderEducation(d, n, alt) {
     if (!e.length) return '';
     return section('education', alt, `
       ${head(n, '', 'Academic Background')}
-      <div class="edu">${e.map((x, i) => `
-        <article class="card edu-item reveal" style="--d:${i * .06}s">
-          <span class="period">${esc(x.period)}</span>
-          <h3>${esc(x.degree)}</h3>
-          <p class="school">${esc(x.school)}${x.place ? `, ${esc(x.place)}` : ''}</p>
-          ${x.detail ? `<p class="detail">${md(x.detail)}</p>` : ''}
-        </article>`).join('')}</div>
+      <div class="edu-panel reveal">
+        <ol class="edu-line" style="--n:${e.length}">${[...e].reverse().map(x => {
+            const cur = /present/i.test(x.period || '');
+            const [main, ...field] = String(x.degree || '').split(/\s+[—–-]\s+|,\s*/);
+            const initials = String(x.school || '').replace(/['’.]/g, '').split(/\s+/)
+                .filter(w => /^[A-Z]/.test(w) && !/^(Of|The|And)$/i.test(w)).slice(0, 2).map(w => w[0]).join('');
+            return `
+          <li class="edu-step${cur ? ' now' : ''}">
+            <div class="edu-logo${x.logo ? '' : ' mono'}">${x.logo
+                ? `<img src="${esc(x.logo)}" alt="${esc(x.school)} logo" loading="lazy">`
+                : `<span>${esc(initials)}</span>`}</div>
+            <div class="edu-body">
+              <span class="edu-when">${esc(x.period)}${cur ? '<span class="xp-current">Current</span>' : ''}</span>
+              <h3>${esc(main)}</h3>
+              ${field.length ? `<p class="edu-field">${esc(field.join(', '))}</p>` : ''}
+              <p class="edu-school">${esc(x.school)}${x.place ? `<span>${esc(x.place)}</span>` : ''}</p>
+              ${x.detail ? `<p class="edu-detail">${md(x.detail)}</p>` : ''}
+            </div>
+          </li>`;
+        }).join('')}</ol>
+      </div>
     `);
 }
 

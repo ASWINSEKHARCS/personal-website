@@ -475,17 +475,19 @@ gallery:
 # ---------------------------------------------------------------------
 #  EDUCATION (newest first)
 # ---------------------------------------------------------------------
-education:
-  - degree: Direct PhD — Brain–Computer Interfaces
+education:                             # logo: optional; schools without one show their initials
+  - degree: Industrial Doctorate — Brain–Computer Interfaces
     school: Singapore Institute of Technology
     place: Singapore
     period: 2024 – Present
     detail: Supervisor — Prof. Vinod A Prasad
+    logo: assets/img/labs/sit-mark.webp
   - degree: B.Tech, Electronics & Communication Engineering
     school: National Institute of Technology Calicut
     place: Kerala, India
     period: 2020 – 2024
     detail: First Class with Distinction
+    logo: assets/img/labs/nit-calicut.webp
   - degree: Higher Secondary
     school: St John's Model HSS
     place: Kerala, India
