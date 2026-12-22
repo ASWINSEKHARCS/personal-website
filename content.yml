@@ -77,7 +77,7 @@ stats:
 positions:
   - title: Industrial Doctorate Student
     org: Singapore Institute of Technology (SIT)
-    period: 2024 – Present
+    period: Jun 2024 – Present
     detail: Brain–Computer Interface domain
     people:
       - label: Supervisor
@@ -98,7 +98,7 @@ experience:
   - lab: Digital Health Innovation Lab
     pi: Prof. Vinod A Prasad
     place: Singapore Institute of Technology, Singapore
-    period: 2024 – Present
+    period: Jun 2024 – Present
     logo:                                    # optional: one logo or a list, shown on the right
       - assets/img/labs/bmi-systems.webp
       - assets/img/labs/kkh.webp
