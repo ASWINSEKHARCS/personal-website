@@ -68,6 +68,7 @@ async function boot() {
         anchors: ['about', 'research', 'publications', 'software'].map(id => document.getElementById(id)).filter(Boolean),
     });
     wireUp();
+    rotateFocus();
     devLiveReload();
 }
 
@@ -167,7 +168,11 @@ function renderHero(d) {
         <div class="hero-text">
           <h1>${esc(p.name).replace(/ (?=\S{1,2}(\s|$))/g, '\u00a0')}</h1>
           <p class="hero-role">${esc(p.role)}</p>
-          ${focus.length ? `<ul class="hero-focus">${focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+          ${focus.length ? `<div class="hero-focus">
+            <div class="hf-label">Working on</div>
+            <ul class="hf-rotator" aria-label="Research focus">${focus.map((f, i) =>
+                `<li${i === 0 ? ' class="on"' : ''}>${esc(f)}</li>`).join('')}</ul>
+          </div>` : ''}
           <div class="hero-actions">
             <a class="btn btn-primary" href="#research">View research ${I.arrow}</a>
             <a class="btn" href="#publications">Publications</a>
@@ -182,6 +187,19 @@ function renderHero(d) {
       </div>
       <a class="hero-cue" href="#about" aria-label="Scroll to about"><span class="mouse"></span></a>
     </section>`;
+}
+
+// Hero "Working on" line: shows one research area at a time, fading to the next.
+function rotateFocus() {
+    const items = [...document.querySelectorAll('.hf-rotator li')];
+    if (items.length < 2) return;
+    let i = 0;
+    setInterval(() => {
+        if (document.hidden) return;
+        items[i].classList.remove('on');
+        i = (i + 1) % items.length;
+        items[i].classList.add('on');
+    }, 2600);
 }
 
 function autoStat(kind, d) {

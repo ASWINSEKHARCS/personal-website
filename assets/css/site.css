@@ -571,30 +571,41 @@ main,
 }
 
 .hero-focus {
+    margin-top: clamp(18px, 3.4vh, 30px);
+}
+
+.hf-label {
+    font: 500 11.5px/1 var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+/* all areas share one grid cell, so the line never jumps in height */
+.hf-rotator {
     list-style: none;
-    margin: clamp(16px, 3vh, 26px) 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: clamp(6px, 1.3vh, 11px);
 }
 
-.hero-focus li {
-    position: relative;
-    padding-left: 26px;
-    font-size: clamp(15.5px, 1.25vw, 17.5px);
-    line-height: 1.4;
-    color: var(--ink-2);
+.hf-rotator li {
+    grid-area: 1 / 1;
+    align-self: start;
+    font-family: var(--serif);
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
 
-.hero-focus li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: .62em;
-    width: 14px;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--accent), transparent);
+.hf-rotator li.on {
+    opacity: 1;
+    transform: none;
 }
 
 .hero-actions {
@@ -747,6 +758,10 @@ main,
     .hero-cue .mouse::after,
     .status-dot {
         animation: none;
+    }
+
+    .hf-rotator li {
+        transform: none;
     }
 }
 
