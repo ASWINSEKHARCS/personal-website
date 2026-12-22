@@ -514,7 +514,7 @@ function renderSoftware(d, n, alt) {
     const sw = list(d.software), oss = list(d.open_source);
     if (!sw.length && !oss.length) return '';
     return section('software', alt, `
-      ${head(n, 'Software', 'Tools & open source', 'Research software built for clinicians and neuroscientists, plus community contributions.')}
+      ${head(n, '', 'Research Software & Open-Source Contributions', 'Software developed for EEG signal analysis and clinical decision support, and openly released MATLAB toolboxes for statistical and time-series analysis.')}
       ${sw.length ? `<div class="sw-grid">${sw.map((s, i) => `
         <article class="card sw reveal" style="--d:${i * .06}s">
           <div class="sw-icon">${i % 2 ? I.wave : I.code}</div>
