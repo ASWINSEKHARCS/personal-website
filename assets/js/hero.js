@@ -84,19 +84,21 @@ export function startBackdrop({ canvas, hero, anchors }) {
     // Each anchor section moves the story one stage forward as it scrolls into view.
     function readScroll() {
         let s = 0;
+        // each scene break moves the story one stage forward as it scrolls up the screen,
+        // finishing while the break is in full view
+        let show = 0;
         anchors.forEach(el => {
-            const top = el.getBoundingClientRect().top;
-            s += clamp((H * .8 - top) / (H * .55));
+            const r = el.getBoundingClientRect();
+            s += clamp((H * .85 - r.top) / (H * .5));
+            // how centred the break is on screen: 1 = the scene is fully on show
+            show = Math.max(show, clamp(1 - Math.abs(r.top + r.height / 2 - H / 2) / (H * .5)));
         });
         stageTarget = Math.min(4, s);
         const hr = hero.getBoundingClientRect();
         heroOut = clamp(-hr.top / (hr.height * .7));
-        const base = 1;
-        const behind = C === DARK ? .68 : .55;
-        canvas.style.opacity = lerp(base, behind, heroOut).toFixed(3);
-        // depth of field: sharp in the hero, softly blurred behind the content sections
-        const blur = heroOut * 1.6;
-        canvas.style.filter = blur > .05 ? `blur(${blur.toFixed(2)}px)` : '';
+        // full strength in the hero and in scene breaks; quieter behind section content
+        const behind = C === DARK ? .5 : .4;
+        canvas.style.opacity = Math.max(lerp(1, behind, heroOut), lerp(behind, 1, smooth(show))).toFixed(3);
     }
     addEventListener('scroll', readScroll, { passive: true });
     addEventListener('resize', resize);

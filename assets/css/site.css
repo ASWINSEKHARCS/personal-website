@@ -2177,9 +2177,9 @@ main,
 .card,
 .stat,
 .profile-card {
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
 }
 
 /* ---------- About: portrait blends into its card ---------- */
@@ -2296,6 +2296,27 @@ main,
     font-size: 13.5px;
     font-weight: 500;
     line-height: 1.35;
+}
+
+/* ---------- scene breaks: text-free windows onto the BCI animation ---------- */
+.scene-break {
+    height: calc(64vh / var(--z, 1));
+    height: calc(64svh / var(--z, 1));
+    min-height: 300px;
+    pointer-events: none;
+}
+
+@media (max-width: 760px) {
+    .scene-break {
+        height: 52svh;
+        min-height: 260px;
+    }
+}
+
+@media print {
+    .scene-break {
+        display: none;
+    }
 }
 
 /* ---------- adaptive sizing for the window it is opened in ----------

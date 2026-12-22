@@ -51,7 +51,10 @@ async function boot() {
 
     const enabled = sectionOrder(data);
     let html = renderHero(data);
+    // a text-free "scene break" before each key section lets the BCI animation show in full
+    const SCENES = ['about', 'research', 'publications', 'software'];
     enabled.forEach((key, i) => {
+        if (SCENES.includes(key)) html += `<div class="scene-break" data-scene="${key}" aria-hidden="true"></div>`;
         html += SECTIONS[key].render(data, i + 1, i % 2 === 1);
     });
     main.innerHTML = html;
@@ -65,7 +68,7 @@ async function boot() {
     if (canvas) startBackdrop({
         canvas,
         hero: document.getElementById('top'),
-        anchors: ['about', 'research', 'publications', 'software'].map(id => document.getElementById(id)).filter(Boolean),
+        anchors: [...document.querySelectorAll('.scene-break')],
     });
     wireUp();
     rotateFocus();
