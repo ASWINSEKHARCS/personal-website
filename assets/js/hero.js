@@ -223,6 +223,8 @@ export function startBackdrop({ canvas, hero, anchors }) {
 
     /* ---------- brain ---------- */
     let yaw = 1.2, pitch = .14, sway = 0;
+    const LX = -.38, LY = .58, LZ = .72;                        // key light: upper left, towards the viewer
+    const LEVELS = 16, bucket = Array.from({ length: 4 * LEVELS }, () => []), sbucket = Array.from({ length: 10 }, () => []);
     function drawBrain(t, dt, cam, intent, sHead, px) {
         sway += dt;
         const lock = ramp(stage, .15, .9);
@@ -235,65 +237,132 @@ export function startBackdrop({ canvas, hero, anchors }) {
         yaw += (lerp(yFree, Math.PI / 2, lock) - yaw) * k;
         pitch += (lerp(pFree, .02, lock) - pitch) * k;
         const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
+        const R = S * (1 + .007 * Math.sin(sway * 1.25));       // a barely-there breathing
 
         const P = brain.P;
         for (const p of P) {
             const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
             const y2 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
             const f = 2.8 / (2.8 - z2);
-            p.wx = x1 * S * f; p.wy = -y2 * S * f; p.d = (z2 + 1) / 2;
+            p.wx = x1 * R * f; p.wy = -y2 * R * f;
+            // turn the surface normal with the brain and light it
+            const nx1 = p.nx * cy + p.nz * sy, nz1 = -p.nx * sy + p.nz * cy;
+            const ny2 = p.ny * cx - nz1 * sx, nz2 = p.ny * sx + nz1 * cx;
+            p.vz = nz2;
+            p.lit = Math.max(0, nx1 * LX + ny2 * LY + nz2 * LZ);
         }
 
-        const rate = (stage < 1 ? 26 : 14) * dt;
+        // spontaneous activity, motor intent and pointer-evoked firing
+        const rate = (stage < 1 ? 30 : 16) * dt;
         for (let n = 0; n < rate; n++) brain.chain(t, (Math.random() * P.length) | 0);
         if (intent > .2) for (let n = 0; n < 40 * dt * intent; n++) brain.chain(t, brain.motor[(Math.random() * brain.motor.length) | 0], true);
         if (pointer.in && stage < 1.2 && Math.random() < 30 * dt) {
             const wx = (pointer.x - cam.ox) / cam.sc, wy = (pointer.y - cam.oy) / cam.sc;
             let best = -1, bd = 1e9;
             for (let i = 0; i < P.length; i += 3) {
+                if (P[i].vz < 0) continue;
                 const d = (P[i].wx - wx) ** 2 + (P[i].wy - wy) ** 2;
                 if (d < bd) { bd = d; best = i; }
             }
             if (best >= 0 && bd < (180 * px) ** 2) brain.chain(t, best, true);
         }
 
-        const dim = lerp(1, .8, sHead) * (C.additive ? 1 : 1.1);
-        const waveAge = t - waveT;
+        const add = C.additive;
+        const dim = lerp(1, .8, sHead) * (add ? 1 : 1.15);
+
+        // soft light the cortex sits in
+        const halo = ctx.createRadialGradient(0, -12, S * .2, 0, -12, S * 1.3);
+        halo.addColorStop(0, rgba(C.neural, (add ? .09 : .06) * (1 - sHead * .5)));
+        halo.addColorStop(1, rgba(C.neural, 0));
+        ctx.fillStyle = halo;
+        ctx.fillRect(-S * 1.4, -S * 1.4, S * 2.8, S * 2.8);
+
+        // cortex: shaded by the key light, with a rim light, gyri brighter than sulci;
+        // the far side shows through faintly. Points are bucketed by colour and alpha to batch the draws.
+        const waveAge = t - waveT, wOn = waveAge < 1.4;
         const wWx = (waveX - cam.ox) / cam.sc, wWy = (waveY - cam.oy) / cam.sc;
-        if (C.additive) ctx.globalCompositeOperation = 'lighter';
-        for (const p of P) {
-            let a = (.3 + p.d * .5) * (p.ridge > 0 ? 1 + p.ridge * .6 : 1 + p.ridge * .45);
-            if (p.motor) a += intent * .9;
-            if (waveAge < 1.4) {
+        for (const b of bucket) b.length = 0;
+        for (let i = 0; i < P.length; i++) {
+            const p = P[i];
+            const front = p.vz > 0 ? 1 : .3, rim = 1 - Math.abs(p.vz);
+            let a = (.1 + .6 * p.lit + .4 * rim * rim) * (.3 + .7 * p.g) * front;
+            if (p.motor) a += intent * .75 * front;
+            if (wOn) {
                 const dd = Math.hypot(p.wx - wWx, p.wy - wWy);
-                a += Math.exp(-(((dd - waveAge * 260) / 26) ** 2)) * .9;
+                a += Math.exp(-(((dd - waveAge * 260) / 26) ** 2)) * .9 * (1 - waveAge / 1.4);
             }
-            const col = p.motor && intent > .15 ? C.action : (p.cb ? C.decode : (p.d > .55 ? C.neural : C.neural2));
-            const r = (1 + p.d * 1.4 + Math.max(0, p.ridge) * .5) * px * 1.15;
-            ctx.fillStyle = rgba(col, Math.min(1, a * dim));
-            ctx.fillRect(p.wx - r / 2, p.wy - r / 2, r, r);
+            let col = p.cb ? 2 : (p.lit > .42 ? 0 : 1);
+            if (p.motor && intent > .15) col = 3;
+            const lv = Math.min(LEVELS - 1, (a * dim * LEVELS) | 0);
+            if (lv > 0) bucket[col * LEVELS + lv].push(i);
         }
+        const COLS = [C.neural, C.neural2, C.decode, C.action];
+        if (add) ctx.globalCompositeOperation = 'lighter';
+
+        // sulcal lines, lit like the surface they cut into
+        const SG = brain.seg, SL = 10;
+        for (const b of sbucket) b.length = 0;
+        for (let i = 0; i < SG.length; i += 2) {
+            const p = SG[i], q = SG[i + 1];
+            const nx1 = p[3] * cy + p[5] * sy, nz1 = -p[3] * sy + p[5] * cy;
+            const ny2 = p[4] * cx - nz1 * sx, nz2 = p[4] * sx + nz1 * cx;
+            const lit = Math.max(0, nx1 * LX + ny2 * LY + nz2 * LZ);
+            const a = (nz2 > 0 ? .1 + .5 * lit + .25 * (1 - nz2) : .05) * dim;
+            const lv = Math.min(SL - 1, (a * SL) | 0);
+            if (lv > 0) sbucket[lv].push(i);
+        }
+        const proj = (p, o) => {
+            const x1 = p[0] * cy + p[2] * sy, z1 = -p[0] * sy + p[2] * cy;
+            const y2 = p[1] * cx - z1 * sx, z2 = p[1] * sx + z1 * cx;
+            const f = R * 2.8 / (2.8 - z2);
+            o[0] = x1 * f; o[1] = -y2 * f;
+        };
+        const A = [0, 0], B = [0, 0];
+        ctx.lineWidth = .9 * px; ctx.lineCap = 'round';
+        for (let lv = 1; lv < SL; lv++) {
+            const list = sbucket[lv];
+            if (!list.length) continue;
+            ctx.strokeStyle = rgba(C.neural2, (lv + .5) / SL);
+            ctx.beginPath();
+            for (const i of list) { proj(SG[i], A); proj(SG[i + 1], B); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); }
+            ctx.stroke();
+        }
+        for (let b = 0; b < bucket.length; b++) {
+            const list = bucket[b];
+            if (!list.length) continue;
+            ctx.fillStyle = rgba(COLS[(b / LEVELS) | 0], ((b % LEVELS) + .5) / LEVELS);
+            ctx.beginPath();
+            for (const i of list) {
+                const p = P[i];
+                const r = (.85 + p.lit * 1.1 + p.g * .45) * (p.vz > 0 ? 1.2 : .8) * px;
+                ctx.rect(p.wx - r / 2, p.wy - r / 2, r, r);
+            }
+            ctx.fill();
+        }
+
+        // action potentials travelling along the folds: a fading trail, a soft halo and a bright head
         ctx.lineCap = 'round';
+        ctx.lineWidth = 1.15 * px;
         for (let i = brain.chains.length - 1; i >= 0; i--) {
             const ch = brain.chains[i], age = (t - ch.t) / ch.life;
             if (age >= 1) { brain.chains.splice(i, 1); continue; }
+            const env = (age < .15 ? age / .15 : 1 - (age - .15) / .85) * (P[ch.path[0]].vz > 0 ? 1 : .35);
             const pos = age * (ch.path.length - 1);
             const kk = Math.floor(pos), f = pos - kk;
             const col = ch.hot ? C.action : C.neural;
-            const j0 = Math.max(0, kk - 3);
-            ctx.strokeStyle = rgba(col, .6 * (1 - age));
-            ctx.lineWidth = 1.1 * px;
-            ctx.beginPath();
-            for (let j = j0; j <= kk; j++) {
-                const p = P[ch.path[j]];
-                j === j0 ? ctx.moveTo(p.wx, p.wy) : ctx.lineTo(p.wx, p.wy);
-            }
             const a = P[ch.path[kk]], b = P[ch.path[Math.min(kk + 1, ch.path.length - 1)]];
             const hx = lerp(a.wx, b.wx, f), hy = lerp(a.wy, b.wy, f);
-            ctx.lineTo(hx, hy);
-            ctx.stroke();
-            ctx.fillStyle = rgba(C.spark, .95 * (1 - age));
-            ctx.beginPath(); ctx.arc(hx, hy, 1.7 * px, 0, 6.283); ctx.fill();
+            let qx = hx, qy = hy;
+            for (let j = kk, s = 0; j >= Math.max(0, kk - 5); j--, s++) {
+                const q = P[ch.path[j]];
+                ctx.strokeStyle = rgba(col, .65 * env * (1 - s / 6));
+                ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(q.wx, q.wy); ctx.stroke();
+                qx = q.wx; qy = q.wy;
+            }
+            ctx.fillStyle = rgba(col, .16 * env);
+            ctx.beginPath(); ctx.arc(hx, hy, 5 * px, 0, 6.283); ctx.fill();
+            ctx.fillStyle = rgba(ch.hot ? C.action : C.spark, .95 * env);
+            ctx.beginPath(); ctx.arc(hx, hy, 1.5 * px, 0, 6.283); ctx.fill();
         }
         ctx.globalCompositeOperation = 'source-over';
     }
@@ -649,57 +718,140 @@ export function startBackdrop({ canvas, hero, anchors }) {
 
 /* ---------- generators ---------- */
 function makeBrain() {
-    const rnd = mulberry32(5);
+    const rnd = mulberry32(7);
+    // Isotropic band-limited noise (a sum of random plane waves). Its zero set winds across the
+    // surface like cortical sulci; away from it lie the gyri.
+    const waves = [];
+    for (let k = 0; k < 20; k++) {
+        const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u), f = 11 + rnd() * 4;
+        waves.push([s * Math.cos(th) * f, u * f, s * Math.sin(th) * f, rnd() * 6.283]);
+    }
+    const norm = Math.sqrt(2 / waves.length);
+    const fold = (x, y, z) => { let v = 0; for (const w of waves) v += Math.sin(w[0] * x + w[1] * y + w[2] * z + w[3]); return v * norm; };
+    const unit = () => { const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u); return [s * Math.cos(th), u, s * Math.sin(th)]; };
+    const unitN = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+
     const P = [];
-    for (let n = 0; n < 3600; n++) {
-        const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u);
-        let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
-        const ridge = Math.sin(11 * th + 3 * u) * Math.sin(9 * u + 2 * th);
-        const fold = 1 + .06 * ridge;
-        const depth = rnd() < .9 ? 1 : .6 + rnd() * .35;
-        x *= .68 * fold * depth; y *= .6 * fold * depth; z *= .95 * fold * depth;
+    const AX = .68, AY = .6, AZ = .95;                     // +z frontal, -z occipital, +y superior
+    // unit-sphere direction → point on the cerebrum (with its surface normal), or null on the midline
+    function place(ux, uy, uz, r) {
+        let x = ux * AX * r, y = uy * AY * r, z = uz * AZ * r;
+        const [nx, ny, nz] = unitN(x / (AX * AX), y / (AY * AY), z / (AZ * AZ));
+        // flatten the base, lower the frontal pole, let the temporal lobe hang, tuck the occipital base
         if (y < -.28) y = -.28 + (y + .28) * .45;
         if (z > .3) y -= (z - .3) * .25;
-        if (z > -.4 && z < .35 && y < -.05) y -= .14 * Math.min(1, Math.abs(x) / .6);
+        const tw = smooth(clamp((z + .5) / .15)) * (1 - smooth(clamp((z - .3) / .15)));
+        y -= .14 * Math.min(1, Math.abs(x) / .6) * tw * smooth(clamp((-.02 - y) / .14));
         if (z < -.55 && y < -.1) y = -.1 + (y + .1) * .5;
-        x += Math.sign(x || 1) * .05;
-        if (Math.abs(x) < .07) continue;
-        P.push({ x, y, z, ridge, motor: z > 0 && z < .3 && y > .05 });
+        x += Math.sign(x || 1) * .05;                       // longitudinal fissure between the hemispheres
+        return Math.abs(x) < .07 ? null : [x, y, z, nx, ny, nz];
     }
-    for (let n = 0; n < 380; n++) {
-        const u = rnd() * 2 - 1, th = rnd() * 6.283, s = Math.sqrt(1 - u * u);
-        P.push({ x: s * Math.cos(th) * .42, y: -.42 + u * .16, z: -.62 + s * Math.sin(th) * .24, cb: true });
+    const sylvian = uz => -.06 - .34 * uz, centralZ = uy => .2 - .24 * uy;
+    for (let n = 0; n < 11000 && P.length < 7000; n++) {
+        const [ux, uy, uz] = unit();
+        // landmark grooves: the lateral (Sylvian) fissure and the central sulcus
+        const sy = sylvian(uz);
+        const lateral = Math.abs(ux) > .42 && uz > -.5 && uz < .6 ? clamp(1 - Math.abs(uy - sy) / .07) : 0;
+        const zc = centralZ(uy);
+        const central = uy > sy + .04 ? clamp(1 - Math.abs(uz - zc) / .035) : 0;
+        const g = clamp((Math.abs(fold(ux, uy, uz)) - .15) / .8) * (1 - Math.max(lateral, central)); // 0 sulcus … 1 gyral crown
+        if (rnd() > .12 + .88 * Math.sqrt(g)) continue;    // grooves stay sparse, so the folds read
+        const q = place(ux, uy, uz, .965 + .05 * g);
+        if (!q) continue;
+        const [x, y, z, nx, ny, nz] = q;
+        const motor = uz > zc + .03 && uz < zc + .17 && uy > sy + .1 && uy > -.1;   // precentral gyrus
+        P.push({ x, y, z, nx, ny, nz, g, motor });
     }
-    for (let n = 0; n < 60; n++) {
-        const a = rnd() * 6.283, h = rnd();
-        P.push({ x: Math.cos(a) * .09, y: -.45 - h * .5, z: -.25 + Math.sin(a) * .09 - h * .1, cb: true });
+    // Sulci as lines: marching squares over (longitude, height) on the zero set of the fold field,
+    // plus the lateral fissure and the central sulcus. Stored as segment endpoints with normals.
+    const seg = [];
+    const NT = 300, NU = 160;
+    const dir = (i, j) => { const th = i / NT * 6.283, u = -1 + 2 * j / NU, s = Math.sqrt(Math.max(0, 1 - u * u)); return [s * Math.cos(th), u, s * Math.sin(th)]; };
+    const fields = [
+        (x, y, z) => fold(x, y, z),
+        (x, y, z) => (Math.abs(x) > .45 && z > -.5 && z < .6 ? y - sylvian(z) : NaN),
+        (x, y, z) => (y > sylvian(z) + .04 ? z - centralZ(y) : NaN),
+    ];
+    for (const F of fields) {
+        const V = [];
+        for (let i = 0; i <= NT; i++) { V.push([]); for (let j = 0; j <= NU; j++) V[i].push(F(...dir(i, j))); }
+        const cross = (i0, j0, i1, j1) => {
+            const a = V[i0][j0], b = V[i1][j1];
+            if (!(a * b < 0)) return null;
+            const k = a / (a - b);
+            return [i0 + (i1 - i0) * k, j0 + (j1 - j0) * k];
+        };
+        for (let i = 0; i < NT; i++) for (let j = 1; j < NU - 1; j++) {
+            const e = [cross(i, j, i + 1, j), cross(i + 1, j, i + 1, j + 1), cross(i, j + 1, i + 1, j + 1), cross(i, j, i, j + 1)].filter(Boolean);
+            for (let m = 0; m + 1 < e.length; m += 2) {
+                const ends = e.slice(m, m + 2).map(([ti, uj]) => {
+                    const th = ti / NT * 6.283, u = -1 + 2 * uj / NU, s = Math.sqrt(Math.max(0, 1 - u * u));
+                    return place(s * Math.cos(th), u, s * Math.sin(th), .955);
+                });
+                if (ends[0] && ends[1]) seg.push(ends[0], ends[1]);
+            }
+        }
     }
-    P.forEach(p => { p.wx = 0; p.wy = 0; p.d = .5; p.ridge = p.ridge || 0; });
 
+    // cerebellum: finely striped folia
+    for (let n = 0, c = 0; n < 1500 && c < 950; n++) {
+        const [ux, uy, uz] = unit();
+        const folia = Math.sin(uy * 26 + uz * 4);
+        if (folia < -.3 && rnd() < .85) continue;
+        const [nx, ny, nz] = unitN(ux / .42, uy / .17, uz / .25);
+        P.push({ x: ux * .42 + Math.sign(ux) * .02, y: -.42 + uy * .17, z: -.6 + uz * .25, nx, ny, nz, g: .45 + .55 * (folia + 1) / 2, cb: true });
+        c++;
+    }
+    // brainstem
+    for (let n = 0; n < 150; n++) {
+        const a = rnd() * 6.283, h = rnd();
+        P.push({ x: Math.cos(a) * .09, y: -.45 - h * .5, z: -.25 + Math.sin(a) * .09 - h * .1, nx: Math.cos(a), ny: 0, nz: Math.sin(a), g: .6, cb: true });
+    }
+    P.forEach(p => { p.wx = 0; p.wy = 0; p.vz = 1; p.lit = .5; });
+
+    // neighbours within a small radius (spatial hash), for the firing chains
+    const R = .075, R2 = R * R, grid = new Map();
+    const cell = (x, y, z) => `${Math.floor(x / R)},${Math.floor(y / R)},${Math.floor(z / R)}`;
+    P.forEach((p, i) => { const k = cell(p.x, p.y, p.z); let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(i); });
     const nb = P.map((p, i) => {
-        const near = [];
-        for (let j = 0; j < P.length && near.length < 6; j++) {
-            if (j === i) continue;
-            const q = P[j];
-            if ((p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2 < .02) near.push(j);
+        const near = [], gx = Math.floor(p.x / R), gy = Math.floor(p.y / R), gz = Math.floor(p.z / R);
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+            const c = grid.get(`${gx + dx},${gy + dy},${gz + dz}`);
+            if (c) for (const j of c) {
+                const q = P[j], d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2;
+                if (j !== i && d < R2 && d > .0003) near.push(j);
+            }
         }
         return near;
     });
     const motor = P.map((p, i) => (p.motor ? i : -1)).filter(i => i >= 0);
     const chains = [];
+    // a chain keeps roughly to one direction and prefers gyral crowns, so it reads as a travelling impulse
     function chain(t, start, hot = false) {
-        if (chains.length > 160 || start === undefined) return;
+        if (chains.length > 220 || start === undefined) return;
         const path = [start];
-        let cur = start;
-        for (let k = 0; k < 6; k++) {
+        let cur = start, dx = 0, dy = 0, dz = 0;
+        const len = 6 + ((Math.random() * 8) | 0);
+        for (let k = 0; k < len; k++) {
             const opts = nb[cur];
             if (!opts.length) break;
-            cur = opts[(Math.random() * opts.length) | 0];
-            path.push(cur);
+            const p = P[cur];
+            let best = -1, bs = -1e9;
+            for (let m = 0; m < 4; m++) {
+                const j = opts[(Math.random() * opts.length) | 0];
+                if (j === path[path.length - 2]) continue;
+                const q = P[j], ex = q.x - p.x, ey = q.y - p.y, ez = q.z - p.z, el = Math.hypot(ex, ey, ez);
+                const s = (k ? (ex * dx + ey * dy + ez * dz) / el : 0) + q.g * .6 + Math.random() * .3;
+                if (s > bs) { bs = s; best = j; }
+            }
+            if (best < 0) break;
+            const q = P[best], el = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+            dx = (q.x - p.x) / el; dy = (q.y - p.y) / el; dz = (q.z - p.z) / el;
+            cur = best; path.push(cur);
         }
-        if (path.length > 2) chains.push({ path, t, life: .45 + Math.random() * .35, hot });
+        if (path.length > 3) chains.push({ path, t, life: .55 + Math.random() * .5, hot });
     }
-    return { P, chain, chains, motor };
+    return { P, chain, chains, motor, seg };
 }
 
 /* ================================================================== */
@@ -728,10 +880,14 @@ function makeSignals() {
     const n = ELECTRODES.length, N = 150, SPS = 110;
     const buf = Array.from({ length: n }, () => new Float32Array(N));
     const rnd = mulberry32(3);
-    const ph = Array.from({ length: n }, () => [rnd() * 6, rnd() * 6, rnd() * 6]);
-    const noise = new Float32Array(n);
-    let head = 0, acc = 0, ts = 0;
-    const events = [];
+    // per channel: a 1/f (pink) background, an alpha/mu rhythm that waxes and wanes, a little beta
+    const POST = [1, .85, .6, .55, .5, .4, .3, .3];             // alpha is strongest over posterior sites
+    const FRONT = [0, 0, 0, 0, .12, .35, .7, 1];                // how far eye blinks reach back
+    const ch = POST.map(post => ({
+        b: [0, 0, 0], ph: rnd() * 6.283, bph: rnd() * 6.283, f: 9.4 + rnd() * 1.6, amp: .5, ampT: .5, post,
+    }));
+    let head = 0, acc = 0, ts = 0, nextBlink = 1.2;
+    const events = [], blinks = [];
     const api = {
         buf, N, get head() { return head; }, lastEvent: -1,
         event(cycle) { events.push(ts + .05); api.lastEvent = cycle; if (events.length > 4) events.shift(); },
@@ -739,15 +895,29 @@ function makeSignals() {
             acc += dt * SPS;
             while (acc >= 1) {
                 acc -= 1; ts += 1 / SPS;
+                if (ts > nextBlink) { blinks.push(ts); nextBlink = ts + 2.5 + Math.random() * 4; if (blinks.length > 3) blinks.shift(); }
                 for (let c = 0; c < n; c++) {
-                    const hot = c >= 2 && c <= 4;
-                    let v = .55 * Math.sin(ph[c][0] + 6.283 * 10 * ts) * (.6 + .4 * Math.sin(ts * 1.4 + c))
-                        + .3 * Math.sin(ph[c][1] + 6.283 * 4 * ts) + .18 * Math.sin(ph[c][2] + 6.283 * 21 * ts);
-                    noise[c] = noise[c] * .8 + (Math.random() - .5) * .45;
-                    v += noise[c] * .5;
+                    const s = ch[c], b = s.b, hot = c >= 2 && c <= 4, w = Math.random() * 2 - 1;
+                    b[0] = .99765 * b[0] + w * .099046; b[1] = .963 * b[1] + w * .2965164; b[2] = .57 * b[2] + w * 1.0526913;
+                    const pink = (b[0] + b[1] + b[2] + w * .1848) * .16;
+                    if (Math.random() < .01) s.ampT = .15 + Math.random() * .85;
+                    s.amp += (s.ampT - s.amp) * .012;
+                    s.ph += 6.283 * s.f / SPS * (1 + (Math.random() - .5) * .08);
+                    s.bph += 6.283 * 21 / SPS;
+                    // motor imagery: mu desynchronises over sensorimotor sites, then a beta rebound
+                    let mu = 1, rebound = 0;
                     for (const e of events) {
                         const d = ts - e;
-                        if (d > 0 && d < .9) v += (hot ? 1.5 : .35) * Math.exp(-(((d - .35) / .16) ** 2)) * Math.sin(6.283 * 18 * d);
+                        if (d > 0 && d < 1.6) {
+                            mu *= 1 - (hot ? .8 : .25) * Math.exp(-(((d - .45) / .25) ** 2));
+                            rebound += (hot ? .9 : .2) * Math.exp(-(((d - 1.05) / .17) ** 2));
+                        }
+                    }
+                    let v = pink + s.amp * s.post * .8 * mu * Math.sin(s.ph) + (.12 + rebound) * Math.sin(s.bph + .4 * Math.sin(ts * 3 + c));
+                    // eye blinks: a large, slow frontal deflection
+                    for (const bt of blinks) {
+                        const d = ts - bt;
+                        if (d > -.1 && d < .5) v += FRONT[c] * 2.2 * Math.exp(-(((d - .12) / .085) ** 2));
                     }
                     buf[c][head] = v;
                 }
