@@ -63,7 +63,7 @@ stats:
   - label: Years in research
     value: "5+"
   - label: Publications
-    value: "6"                          # set by hand; use  auto: publications  to count publications.json instead
+    value: "5"                          # set by hand (patent counted separately); use  auto: publications  to count publications.json instead
   - label: Granted patent
     value: "1"
   - label: Research projects
