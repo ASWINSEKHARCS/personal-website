@@ -4,9 +4,9 @@
 //   hero          → stage 0  interactive brain with neuronal firing
 //   about         → stage 1  brain settles into a head; EEG cap appears
 //   research      → stage 2  signal acquisition: cables → amplifier → EEG
-//   publications  → stage 3  decoding: filter → neural network → command
-//   software ...  → stage 4  closed loop: a BCI application responds and
-//                            feedback returns to the user
+//   publications  → stage 3  decoding: band powers → neural network → attention index
+//   software ...  → stage 4  closed loop: cognitive neurofeedback training (a tree
+//                            grows with sustained focus) feeds back to the user
 // Everything is drawn in "world" coordinates; a camera glides between
 // per-stage views. Colours follow the light / dark theme.
 
@@ -29,7 +29,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ramp = (s, a, b) => smooth(clamp((s - a) / (b - a)));   // 0→1 as s goes a→b
 
 const S = 150;                                                 // brain radius in world units
-const ELECTRODES = ['O1', 'P3', 'CP3', 'C3', 'FC3', 'F3', 'AF3', 'Fp1'];
+const ELECTRODES = ['O1', 'P3', 'Pz', 'Cz', 'FCz', 'Fz', 'AF3', 'Fp1'];
+const HOT = new Set([2, 4, 5]);            // Pz, FCz, Fz: parietal alpha and frontal-midline theta track attention
 const VIEWS = [
     { x: 0, y: 10, w: 290, h: 245 },
     { x: 10, y: 45, w: 470, h: 480 },
@@ -43,8 +44,7 @@ const FILTER = { x: 700, y: -40, w: 64, h: 52 };
 const NN = [{ x: 790, n: 6 }, { x: 845, n: 5 }, { x: 900, n: 3 }];
 const OUT = { x: 990, y: -40, w: 118, h: 44 };
 const APP = { x: 1180, y: -40, w: 200, h: 136 };
-const APPS = ['Speller', 'Cursor', 'Smart home', 'Neurofeedback'];
-const COMMANDS = [['RIGHT', 1], ['DOWN', 3], ['SELECT', 3], ['LEFT', 2], ['UP', 0], ['SELECT', 0]];
+const ATTENTION = [.86, .91, .58, .83, .46, .93, .79];    // per-cycle attention level the decoder will read out
 const FEEDBACK = { cx: 760, cy: 0, rx: 540, ry: 230, a0: 0, a1: Math.PI * .95 }; // loop under the pipeline: app → eye
 
 export function startBackdrop({ canvas, hero, anchors }) {
@@ -56,8 +56,8 @@ export function startBackdrop({ canvas, hero, anchors }) {
     let stage = 0, stageTarget = 0, heroOut = 0;
     let pointer = { x: -1, y: -1, in: false };
     let lastT = performance.now() / 1000;
-    let cycleStart = lastT, cmdIdx = -1, shownCmd = 'READY', conf = .93;
-    let cursor = 0, cursorX = 0, cursorY = 0, selectT = -9, selected = null;
+    let cycleStart = lastT, cmdIdx = -1, shownCmd = 'READY';
+    let attIdx = 0, cycAtt = ATTENTION[0], att = .8, attShown = .8, growth = .6, growthT = .6, selectT = -9;
     let waveT = -9, waveX = 0, waveY = 0;
 
     const brain = makeBrain();
@@ -162,16 +162,22 @@ export function startBackdrop({ canvas, hero, anchors }) {
         const loopOn = ramp(stage, 1.5, 2.1);
         // closed-loop cycle: intention → acquisition → decoding → command → feedback
         const T = 3.4;
-        if (t - cycleStart > T) { cycleStart = t; conf = .88 + Math.random() * .1; }
+        if (t - cycleStart > T) {
+            cycleStart = t; attIdx = (attIdx + 1) % ATTENTION.length;
+            cycAtt = clamp(ATTENTION[attIdx] + (Math.random() - .5) * .06, 0, .99);
+        }
         const ph = (t - cycleStart) / T;
-        const intent = loopOn * Math.exp(-(((ph - .08) / .07) ** 2));
-        if (loopOn > .5 && ph > .12 && sig.lastEvent < cycleStart) sig.event(cycleStart);
-        // the decoder "decides" ~60% into each cycle
+        // attention engages the frontoparietal network, more strongly on a focused cycle
+        const intent = loopOn * (.35 + .65 * cycAtt) * Math.exp(-(((ph - .08) / .09) ** 2));
+        if (loopOn > .5 && ph > .12 && sig.lastEvent < cycleStart) sig.event(cycleStart, cycAtt);
+        // the decoder reads out the attention index ~60% into each cycle; focus grows the tree
         if (ph > .6 && cmdIdx !== Math.floor(cycleStart * 1000)) {
             cmdIdx = Math.floor(cycleStart * 1000);
-            const [c, target] = COMMANDS[(COMMANDS.findIndex(x => x[0] === shownCmd && x[1] === cursor) + 1) % COMMANDS.length];
-            shownCmd = c; cursor = target;
-            if (c === 'SELECT') { selectT = t; selected = APPS[target]; }
+            att = cycAtt; selectT = t;
+            shownCmd = att >= .7 ? 'FOCUSED' : 'DRIFTING';
+            growthT = att >= .7 ? growthT + .09 : growthT - .06;
+            if (growthT > 1.02) growthT = .55;            // session complete: a new sapling
+            growthT = clamp(growthT, .5, 1);
         }
 
         ctx.setTransform(dpr * cam.sc, 0, 0, dpr * cam.sc, dpr * cam.ox, dpr * cam.oy);
@@ -252,10 +258,10 @@ export function startBackdrop({ canvas, hero, anchors }) {
             p.lit = Math.max(0, nx1 * LX + ny2 * LY + nz2 * LZ);
         }
 
-        // spontaneous activity, motor intent and pointer-evoked firing
+        // spontaneous activity, attention engagement and pointer-evoked firing
         const rate = (stage < 1 ? 30 : 16) * dt;
         for (let n = 0; n < rate; n++) brain.chain(t, (Math.random() * P.length) | 0);
-        if (intent > .2) for (let n = 0; n < 40 * dt * intent; n++) brain.chain(t, brain.motor[(Math.random() * brain.motor.length) | 0], true);
+        if (intent > .2) for (let n = 0; n < 40 * dt * intent; n++) brain.chain(t, brain.attn[(Math.random() * brain.attn.length) | 0], true);
         if (pointer.in && stage < 1.2 && Math.random() < 30 * dt) {
             const wx = (pointer.x - cam.ox) / cam.sc, wy = (pointer.y - cam.oy) / cam.sc;
             let best = -1, bd = 1e9;
@@ -286,13 +292,13 @@ export function startBackdrop({ canvas, hero, anchors }) {
             const p = P[i];
             const front = p.vz > 0 ? 1 : .3, rim = 1 - Math.abs(p.vz);
             let a = (.1 + .6 * p.lit + .4 * rim * rim) * (.3 + .7 * p.g) * front;
-            if (p.motor) a += intent * .75 * front;
+            if (p.attn) a += intent * .75 * front;
             if (wOn) {
                 const dd = Math.hypot(p.wx - wWx, p.wy - wWy);
                 a += Math.exp(-(((dd - waveAge * 260) / 26) ** 2)) * .9 * (1 - waveAge / 1.4);
             }
             let col = p.cb ? 2 : (p.lit > .42 ? 0 : 1);
-            if (p.motor && intent > .15) col = 3;
+            if (p.attn && intent > .15) col = 3;
             const lv = Math.min(LEVELS - 1, (a * dim * LEVELS) | 0);
             if (lv > 0) bucket[col * LEVELS + lv].push(i);
         }
@@ -338,6 +344,18 @@ export function startBackdrop({ canvas, hero, anchors }) {
                 ctx.rect(p.wx - r / 2, p.wy - r / 2, r, r);
             }
             ctx.fill();
+        }
+
+        // frontoparietal attention network: long-range links that light up together
+        if (intent > .03) {
+            ctx.lineWidth = 1.2 * px;
+            for (const [i, j] of brain.links) {
+                const a = P[i], b = P[j];
+                const vis = (a.vz > 0 ? 1 : .35) * (b.vz > 0 ? 1 : .35);
+                const mx = (a.wx + b.wx) / 2, my = (a.wy + b.wy) / 2 - 28;
+                ctx.strokeStyle = rgba(C.action, .55 * intent * vis);
+                ctx.beginPath(); ctx.moveTo(a.wx, a.wy); ctx.quadraticCurveTo(mx, my, b.wx, b.wy); ctx.stroke();
+            }
         }
 
         // action potentials travelling along the folds: a fading trail, a soft halo and a bright head
@@ -418,7 +436,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
             const k = ramp(s, i / ELECTRODES.length * .6, i / ELECTRODES.length * .6 + .4);
             if (k <= 0) return;
             const [x, y] = electrodePos(i);
-            const hot = name === 'C3' || name === 'CP3' || name === 'FC3';
+            const hot = HOT.has(i);
             const glow = hot ? pulse : 0;
             const col = glow > .2 ? C.action : C.neural;
             ctx.fillStyle = C.panel;
@@ -465,7 +483,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
         }
         if (ph > .12 && ph < .4) {
             const k = (ph - .12) / .28;
-            for (let i = 2; i < 5; i++) {
+            for (const i of HOT) {
                 const p = cablePoint(i, k);
                 ctx.fillStyle = rgba(C.action, s * (1 - k * .3));
                 ctx.shadowColor = rgba(C.action, 1); ctx.shadowBlur = 10;
@@ -509,7 +527,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
         ctx.lineWidth = 1.1 * px;
         for (let c = 0; c < n; c++) {
             const yc = y0 + c * lane, buf = sig.buf[c];
-            const hot = c >= 2 && c <= 4;
+            const hot = HOT.has(c);
             const g = ctx.createLinearGradient(x0, 0, x1, 0);
             g.addColorStop(0, rgba(hot ? C.action : C.neural, .95));
             g.addColorStop(1, rgba(hot ? C.action : C.neural, .15));
@@ -546,7 +564,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
         }
         ctx.stroke();
         ctx.globalAlpha = 1;
-        label('8–30 Hz', FILTER.x, FILTER.y + 18, 'center', s, px, 8.5);
+        label('4–30 Hz', FILTER.x, FILTER.y + 18, 'center', s, px, 8.5);
         label('BAND-PASS', FILTER.x, FILTER.y - FILTER.h / 2 - 10, 'center', s, px, 9);
 
         const act = l => Math.exp(-(((ph - (.46 + l * .06)) / .045) ** 2));
@@ -583,7 +601,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
             }
         }
         label('DEEP-LEARNING DECODER', NN[1].x, -40 - 78, 'center', s, px, 9.5, C.ink);
-        label('features → LSTM → intent', NN[1].x, -40 + 80, 'center', s * .8, px, 9);
+        label('θ/α power → CNN-LSTM → attention', NN[1].x, -40 + 80, 'center', s * .8, px, 9);
     }
 
     function drawOutput(ph, s, px) {
@@ -601,71 +619,74 @@ export function startBackdrop({ canvas, hero, anchors }) {
         ctx.strokeStyle = rgba(C.action, .9); ctx.lineWidth = (1.4 + pop) * px; ctx.stroke();
         ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
-        label(shownCmd, x, y + 4.5, 'center', s, px, 13, C.action, 700);
-        label(`CONTROL SIGNAL · ${Math.round(conf * 100)}%`, x, y - h / 2 - 10, 'center', s, px, 9);
+        // the readout always fits its pill, however far the camera is zoomed out
+        const fs = Math.min(clamp(13, 8.5 * px, 12.5 * px), (w - 18) / (shownCmd.length * .62));
+        ctx.font = `700 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.textAlign = 'center'; ctx.fillStyle = rgba(C.action, s);
+        ctx.fillText(shownCmd, x, y + fs * .35);
+        label(`ATTENTION INDEX · ${att.toFixed(2)}`, x, y - h / 2 - 10, 'center', s, px, 9);
     }
 
-    /* ---------- generic BCI application (screen with four apps) ---------- */
-    function tileRect(i) {
-        const { x, y, w, h } = APP;
-        const pad = 12, gap = 8, tw = (w - pad * 2 - gap) / 2, th = (h - pad * 2 - gap - 16) / 2;
-        const cx = i % 2, cy = (i / 2) | 0;
-        return [x - w / 2 + pad + cx * (tw + gap), y - h / 2 + pad + 16 + cy * (th + gap), tw, th];
-    }
+    /* ---------- cognitive training: a neurofeedback tree that grows with sustained focus ---------- */
     function drawApp(t, dt, s, px) {
         const { x, y, w, h } = APP;
-        // monitor
         panel(x - w / 2, y - h / 2, w, h, 12, C.neural, s, px);
         ctx.globalAlpha = s;
         ctx.fillStyle = rgba(C.muted, .35);
         roundRect(x - 8, y + h / 2, 16, 18, 2); ctx.fill();
         roundRect(x - 40, y + h / 2 + 18, 80, 5, 2.5); ctx.fill();
-        // title bar
         ctx.fillStyle = rgba(C.neural, .8);
         [0, 1, 2].forEach(i => { ctx.beginPath(); ctx.arc(x - w / 2 + 14 + i * 9, y - h / 2 + 12, 2.4, 0, 6.283); ctx.fill(); });
         ctx.globalAlpha = 1;
-        label('BCI APPLICATION', x + 18, y - h / 2 + 15, 'center', s * .9, px, 8.5);
-        // selector glides to the decoded tile
-        const [tx, ty, tw, th] = tileRect(cursor);
-        const k = dt ? Math.min(1, dt * 8) : 1;
-        cursorX += (tx - cursorX) * k; cursorY += (ty - cursorY) * k;
-        const flash = t > selectT ? Math.exp(-(((t - selectT) / .35) ** 2)) : 0;
-        APPS.forEach((name, i) => {
-            const [rx, ry, rw, rh] = tileRect(i);
-            ctx.globalAlpha = s;
-            roundRect(rx, ry, rw, rh, 7);
-            ctx.fillStyle = rgba(i === cursor && flash > .05 ? C.action : C.neural, i === cursor ? .08 + flash * .35 : .05);
-            ctx.fill();
-            ctx.globalAlpha = 1;
-            appIcon(i, rx + rw / 2, ry + rh / 2 - 6, s, px);
-            label(name, rx + rw / 2, ry + rh - 6, 'center', s * .9, px, 8);
+        label('NEUROFEEDBACK TRAINING', x + 18, y - h / 2 + 15, 'center', s * .9, px, 8.5);
+
+        const k = dt ? Math.min(1, dt * 1.2) : 1;
+        growth += (growthT - growth) * k;
+        attShown += (att - attShown) * (dt ? Math.min(1, dt * 3) : 1);
+        const focused = shownCmd === 'FOCUSED';
+        const bloom = t > selectT ? Math.exp(-(((t - selectT) / .6) ** 2)) : 0;
+
+        // the tree
+        const gy = y + h / 2 - 26, LV = 6, grow = growth * LV, sway = Math.sin(t * 1.2) * .035;
+        ctx.save();
+        roundRect(x - w / 2 + 6, y - h / 2 + 24, w - 12, h - 30, 8); ctx.clip();
+        ctx.globalAlpha = s;
+        ctx.strokeStyle = rgba(C.muted, .45); ctx.lineWidth = 1 * px;
+        ctx.beginPath(); ctx.moveTo(x - w / 2 + 18, gy); ctx.lineTo(x + w / 2 - 18, gy); ctx.stroke();
+        ctx.lineCap = 'round';
+        const leaves = [];
+        (function branch(bx, by, ang, len, d) {
+            const kd = clamp(grow - d);
+            if (kd <= 0) return;
+            const ex = bx + Math.sin(ang) * len * kd, ey = by - Math.cos(ang) * len * kd;
+            ctx.strokeStyle = rgba(C.ink, .6);
+            ctx.lineWidth = Math.max(.8 * px, (LV - d) * .5);
+            ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+            if (kd < 1 || d === LV - 1) { if (d >= 2) leaves.push([ex, ey]); return; }
+            branch(ex, ey, ang - .44 + sway * (d + 1), len * .74, d + 1);
+            branch(ex, ey, ang + .4 + sway * (d + 1), len * .74, d + 1);
+        })(x, gy, 0, 27, 0);
+        const lc = focused ? C.action : C.neural2;
+        const la = (.3 + .7 * attShown) * s;
+        leaves.forEach(([lx, ly], i) => {
+            const r = (1.6 + attShown * 1.4 + bloom * (focused ? 1.4 : 0)) * (.8 + .4 * Math.sin(i * 2.3 + t * 2));
+            ctx.fillStyle = rgba(lc, la * .18);
+            ctx.beginPath(); ctx.arc(lx, ly, r * 2.4, 0, 6.283); ctx.fill();
+            ctx.fillStyle = rgba(lc, la);
+            ctx.beginPath(); ctx.arc(lx, ly, r, 0, 6.283); ctx.fill();
         });
+        ctx.restore();
+
+        // attention meter
+        const mx = x - w / 2 + 16, mw = w - 32, my = y + h / 2 - 13;
         ctx.globalAlpha = s;
-        roundRect(cursorX - 2, cursorY - 2, tw + 4, th + 4, 9);
-        ctx.strokeStyle = rgba(C.action, 1); ctx.lineWidth = 2 * px;
-        ctx.shadowColor = rgba(C.action, .9); ctx.shadowBlur = 10 + flash * 16;
-        ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-        label(selected && t - selectT < 2.6 ? `Opened: ${selected}` : 'awaiting intent…', x, y + h / 2 + 38, 'center', s * .85, px, 9);
-    }
-    function appIcon(i, cx, cy, s, px) {
-        ctx.globalAlpha = s;
-        ctx.strokeStyle = rgba(C.ink, .8); ctx.fillStyle = rgba(C.ink, .8);
-        ctx.lineWidth = 1.6 * px; ctx.lineJoin = ctx.lineCap = 'round';
-        ctx.beginPath();
-        if (i === 0) {                       // speller: speech bubble
-            roundRect(cx - 10, cy - 8, 20, 13, 4); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(cx - 4, cy + 5); ctx.lineTo(cx - 7, cy + 9); ctx.lineTo(cx, cy + 5); ctx.stroke();
-        } else if (i === 1) {                // cursor arrow
-            ctx.moveTo(cx - 6, cy - 9); ctx.lineTo(cx - 6, cy + 7); ctx.lineTo(cx - 1, cy + 3); ctx.lineTo(cx + 3, cy + 10);
-            ctx.lineTo(cx + 6, cy + 8); ctx.lineTo(cx + 2, cy + 1); ctx.lineTo(cx + 7, cy + 1); ctx.closePath(); ctx.stroke();
-        } else if (i === 2) {                // smart home
-            ctx.moveTo(cx - 10, cy); ctx.lineTo(cx, cy - 9); ctx.lineTo(cx + 10, cy);
-            ctx.moveTo(cx - 7, cy - 2); ctx.lineTo(cx - 7, cy + 8); ctx.lineTo(cx + 7, cy + 8); ctx.lineTo(cx + 7, cy - 2); ctx.stroke();
-        } else {                             // neurofeedback: wave
-            for (let k = 0; k <= 20; k++) { const xx = cx - 10 + k, yy = cy - Math.sin(k * .6) * 6; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
-            ctx.stroke();
-        }
+        roundRect(mx, my - 3, mw, 6, 3); ctx.fillStyle = rgba(C.muted, .22); ctx.fill();
+        roundRect(mx, my - 3, Math.max(6, mw * attShown), 6, 3); ctx.fillStyle = rgba(focused ? C.action : C.neural, .9); ctx.fill();
+        ctx.strokeStyle = rgba(C.ink, .5); ctx.lineWidth = 1 * px;          // reward threshold
+        ctx.beginPath(); ctx.moveTo(mx + mw * .7, my - 6); ctx.lineTo(mx + mw * .7, my + 6); ctx.stroke();
         ctx.globalAlpha = 1;
+        label(shownCmd === 'READY' ? 'calibrating…' : focused ? 'Focused · the tree grows' : 'Drifting · refocus cue',
+            x, y + h / 2 + 38, 'center', s * .85, px, 9);
     }
 
     /* ---------- feedback arc ---------- */
@@ -696,7 +717,7 @@ export function startBackdrop({ canvas, hero, anchors }) {
                 ctx.shadowBlur = 0;
             }
         }
-        label('VISUAL FEEDBACK', cx, cy + ry + 22, 'center', s, px, 10, C.neural2);
+        label('NEUROFEEDBACK', cx, cy + ry + 22, 'center', s, px, 10, C.neural2);
         label('closed loop', cx, cy + ry + 38, 'center', s * .8, px, 9);
     }
 
@@ -716,7 +737,6 @@ export function startBackdrop({ canvas, hero, anchors }) {
         ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     }
 
-    const [tx0, ty0] = tileRect(0); cursorX = tx0; cursorY = ty0;
     resize();
     stage = stageTarget;
     start();
@@ -765,8 +785,9 @@ function makeBrain() {
         const q = place(ux, uy, uz, .965 + .05 * g);
         if (!q) continue;
         const [x, y, z, nx, ny, nz] = q;
-        const motor = uz > zc + .03 && uz < zc + .17 && uy > sy + .1 && uy > -.1;   // precentral gyrus
-        P.push({ x, y, z, nx, ny, nz, g, motor });
+        // frontoparietal attention network: dorsolateral prefrontal and superior parietal cortex
+        const region = uz > .5 && uy > -.05 ? 1 : uz < -.18 && uz > -.62 && uy > .42 ? 2 : 0;
+        P.push({ x, y, z, nx, ny, nz, g, attn: region > 0, region });
     }
     // Sulci as lines: marching squares over (longitude, height) on the zero set of the fold field,
     // plus the lateral fissure and the central sulcus. Stored as segment endpoints with normals.
@@ -830,7 +851,14 @@ function makeBrain() {
         }
         return near;
     });
-    const motor = P.map((p, i) => (p.motor ? i : -1)).filter(i => i >= 0);
+    const attn = P.map((p, i) => (p.attn ? i : -1)).filter(i => i >= 0);
+    // long-range links between the two nodes of the network, within each hemisphere
+    const links = [];
+    const fr = attn.filter(i => P[i].region === 1 && P[i].g > .5), pa = attn.filter(i => P[i].region === 2 && P[i].g > .5);
+    for (let n = 0; n < 400 && links.length < 10; n++) {
+        const i = fr[(rnd() * fr.length) | 0], j = pa[(rnd() * pa.length) | 0];
+        if (i !== undefined && j !== undefined && Math.sign(P[i].x) === Math.sign(P[j].x)) links.push([i, j]);
+    }
     const chains = [];
     // a chain keeps roughly to one direction and prefers gyral crowns, so it reads as a travelling impulse
     function chain(t, start, hot = false) {
@@ -857,7 +885,7 @@ function makeBrain() {
         }
         if (path.length > 3) chains.push({ path, t, life: .55 + Math.random() * .5, hot });
     }
-    return { P, chain, chains, motor, seg };
+    return { P, chain, chains, attn, links, seg };
 }
 
 /* ================================================================== */
@@ -886,40 +914,45 @@ function makeSignals() {
     const n = ELECTRODES.length, N = 150, SPS = 110;
     const buf = Array.from({ length: n }, () => new Float32Array(N));
     const rnd = mulberry32(3);
-    // per channel: a 1/f (pink) background, an alpha/mu rhythm that waxes and wanes, a little beta
-    const POST = [1, .85, .6, .55, .5, .4, .3, .3];             // alpha is strongest over posterior sites
+    // per channel: a 1/f (pink) background, an alpha rhythm that waxes and wanes, a little beta
+    const POST = [1, .85, .8, .5, .4, .35, .3, .3];             // alpha is strongest over posterior sites
+    const THETA = [0, 0, .15, .35, .85, 1, .45, .2];            // frontal-midline theta with focused attention
+    const ADROP = [.55, .7, .8, .35, .2, .1, .1, .1];           // attention suppresses posterior alpha
     const FRONT = [0, 0, 0, 0, .12, .35, .7, 1];                // how far eye blinks reach back
     const ch = POST.map(post => ({
-        b: [0, 0, 0], ph: rnd() * 6.283, bph: rnd() * 6.283, f: 9.4 + rnd() * 1.6, amp: .5, ampT: .5, post,
+        b: [0, 0, 0], ph: rnd() * 6.283, bph: rnd() * 6.283, tph: rnd() * 6.283, f: 9.4 + rnd() * 1.6, amp: .5, ampT: .5, post,
     }));
     let head = 0, acc = 0, ts = 0, nextBlink = 1.2;
     const events = [], blinks = [];
     const api = {
         buf, N, get head() { return head; }, lastEvent: -1,
-        event(cycle) { events.push(ts + .05); api.lastEvent = cycle; if (events.length > 4) events.shift(); },
+        event(cycle, k = 1) { events.push({ t: ts + .05, k }); api.lastEvent = cycle; if (events.length > 4) events.shift(); },
         step(dt) {
             acc += dt * SPS;
             while (acc >= 1) {
                 acc -= 1; ts += 1 / SPS;
                 if (ts > nextBlink) { blinks.push(ts); nextBlink = ts + 2.5 + Math.random() * 4; if (blinks.length > 3) blinks.shift(); }
                 for (let c = 0; c < n; c++) {
-                    const s = ch[c], b = s.b, hot = c >= 2 && c <= 4, w = Math.random() * 2 - 1;
+                    const s = ch[c], b = s.b, w = Math.random() * 2 - 1;
                     b[0] = .99765 * b[0] + w * .099046; b[1] = .963 * b[1] + w * .2965164; b[2] = .57 * b[2] + w * 1.0526913;
                     const pink = (b[0] + b[1] + b[2] + w * .1848) * .16;
                     if (Math.random() < .01) s.ampT = .15 + Math.random() * .85;
                     s.amp += (s.ampT - s.amp) * .012;
                     s.ph += 6.283 * s.f / SPS * (1 + (Math.random() - .5) * .08);
                     s.bph += 6.283 * 21 / SPS;
-                    // motor imagery: mu desynchronises over sensorimotor sites, then a beta rebound
-                    let mu = 1, rebound = 0;
+                    s.tph += 6.283 * 6 / SPS;
+                    // sustained attention: frontal-midline theta rises while posterior alpha is suppressed
+                    let alpha = 1, theta = 0;
                     for (const e of events) {
-                        const d = ts - e;
-                        if (d > 0 && d < 1.6) {
-                            mu *= 1 - (hot ? .8 : .25) * Math.exp(-(((d - .45) / .25) ** 2));
-                            rebound += (hot ? .9 : .2) * Math.exp(-(((d - 1.05) / .17) ** 2));
+                        const d = ts - e.t;
+                        if (d > 0 && d < 1.8) {
+                            const env = e.k * Math.exp(-(((d - .6) / .35) ** 2));
+                            alpha *= 1 - ADROP[c] * env;
+                            theta += THETA[c] * env;
                         }
                     }
-                    let v = pink + s.amp * s.post * .8 * mu * Math.sin(s.ph) + (.12 + rebound) * Math.sin(s.bph + .4 * Math.sin(ts * 3 + c));
+                    let v = pink + s.amp * s.post * .8 * alpha * Math.sin(s.ph) + .12 * Math.sin(s.bph + .4 * Math.sin(ts * 3 + c))
+                        + theta * .95 * Math.sin(s.tph + .3 * Math.sin(ts * 1.7));
                     // eye blinks: a large, slow frontal deflection
                     for (const bt of blinks) {
                         const d = ts - bt;
