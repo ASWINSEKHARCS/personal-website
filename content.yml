@@ -493,11 +493,13 @@ education:                             # logo: optional; schools without one sho
     place: Kerala, India
     period: 2018 – 2020
     detail: Central Sector Scholarship recipient (>96%)
+    logo: assets/img/labs/st-johns.webp
   - degree: Secondary School (CBSE)
     school: Lourdes Mount Public School
     place: Kerala, India
     period: 2018
     detail: 95%
+    logo: assets/img/labs/lourdes-mount.webp
 
 # ---------------------------------------------------------------------
 #  SKILLS (group name → list)
