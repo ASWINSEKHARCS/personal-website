@@ -39,13 +39,13 @@ const VIEWS = [
     { x: 880, y: 75, w: 2250, h: 640 },
 ];
 // Phones are too narrow to show the whole pipeline legibly, so the camera tracks the story
-// instead: head → amplifier & raw EEG → features & decoder → output & neurofeedback app.
+// instead: head → amplifier & raw EEG → features & decoder, then pulls back to show the full loop.
 const VIEWS_M = [
     VIEWS[0],
     VIEWS[1],
     { x: 595, y: 40, w: 640, h: 520 },
     { x: 1220, y: 40, w: 700, h: 520 },
-    { x: 1650, y: 110, w: 680, h: 560 },
+    { x: 895, y: 120, w: 2180, h: 600 },                  // finale: the whole closed loop
 ];
 // The pipeline (amplifier → app) is laid out in its own coordinates below and drawn scaled up by
 // PIPE.k so it sits at the same scale as the head, anchored at eye level just in front of the face.
@@ -746,6 +746,17 @@ export function startBackdrop({ canvas, hero, anchors }) {
                 ctx.beginPath(); ctx.arc(x, y, (3.2 - j * .7) * px, 0, 6.283); ctx.fill();
                 ctx.shadowBlur = 0;
             }
+        }
+        if (px > 2.4) {
+            // zoomed far out (phones, finale): keep the loop's caption at a readable screen size
+            ctx.textAlign = 'center';
+            ctx.font = `600 ${11 * px}px "JetBrains Mono", ui-monospace, monospace`;
+            ctx.fillStyle = rgba(C.neural2, s);
+            ctx.fillText('NEUROFEEDBACK', cx, cy + ry + 18 * px);
+            ctx.font = `500 ${10 * px}px "JetBrains Mono", ui-monospace, monospace`;
+            ctx.fillStyle = rgba(C.muted, s * .8);
+            ctx.fillText('closed loop', cx, cy + ry + 33 * px);
+            return;
         }
         label('NEUROFEEDBACK', cx, cy + ry + 22, 'center', s, px, 10, C.neural2);
         label('closed loop', cx, cy + ry + 38, 'center', s * .8, px, 9);
