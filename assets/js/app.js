@@ -173,6 +173,7 @@ function renderHero(d) {
     const intro = `
       <div class="hero-id">
         <div class="hero-text">
+          <p class="hero-hi">Hi, I’m</p>
           <h1>${esc(p.name).replace(/ (?=\S{1,2}(\s|$))/g, '\u00a0')}</h1>
           <p class="hero-role">${esc(p.role)}</p>
           ${focus.length ? `<div class="hero-focus">

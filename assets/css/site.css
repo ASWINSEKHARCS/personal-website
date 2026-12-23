@@ -539,6 +539,19 @@ main,
     margin: 20px 0 18px;
 }
 
+.hero-hi {
+    margin-top: 20px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(20px, 1.9vw, 27px);
+    line-height: 1.2;
+    color: var(--muted);
+}
+
+.hero-hi + h1 {
+    margin-top: 6px;
+}
+
 .hero-role {
     font-size: clamp(17px, 1.5vw, 21px);
     font-weight: 500;
