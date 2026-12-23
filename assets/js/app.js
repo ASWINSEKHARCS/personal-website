@@ -47,7 +47,6 @@ async function boot() {
 
     const p = data.profile || {};
     document.title = `${p.name || ''} — ${p.role || ''}`.replace(/ — $/, '');
-    document.getElementById('brand-name').textContent = p.name || '';
     applyDefaultTheme(data.site?.default_theme);
 
     const enabled = sectionOrder(data);

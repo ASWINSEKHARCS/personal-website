@@ -14,7 +14,7 @@ backend:
 site_url: https://aswinsekharcs.github.io/personal-website/
 display_url: https://aswinsekharcs.github.io/personal-website/
 logo:
-  src: ../assets/img/logo-as.svg
+  src: ../assets/img/logo-sig.png
 
 # Uploaded files (photos, logos, CV) go here unless a field says otherwise.
 # Paths are stored relative (no leading slash) so they work under /personal-website/.
