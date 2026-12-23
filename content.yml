@@ -15,9 +15,9 @@
 
 profile:
   name: Aswin Sekhar C S
-  short_name: Aswin                    # used in the browser tab and footer
+  short_name: Aswin
   role: Doctoral Candidate & Research Officer
-  hero_focus:                           # research areas listed under your role on the first screen
+  hero_focus:
     - Brain–Computer Interfaces
     - Generative AI for Biomedical Signals
     - Deep learning for Neural Signal Processing
@@ -26,18 +26,10 @@ profile:
     - Robotics
   photo: assets/img/profile.jpg
   location: Singapore
-  available: true                       # shows the "Open to collaboration" badge
+  available: true
   available_text: Open to collaboration
-  tagline: >-
-    Building brain–computer interfaces and EEG-based diagnostics that turn
-    neural signals into clinically meaningful tools.
-  bio: >-
-    I'm currently an Industrial Doctorate candidate at the Singapore Institute of
-    Technology and a Research Officer in Paediatric Neurology at KK Women's and
-    Children's Hospital, Singapore. My doctoral thesis focuses on the cognitive
-    rehabilitation of children with post-acquired brain injury (ABI) using
-    neuro­feedback-based 3D games. I like building engineering solutions that
-    leave the lab and make a difference in real life.
+  tagline: Building brain–computer interfaces and EEG-based diagnostics that turn neural signals into clinically meaningful tools.
+  bio: I'm currently an Industrial Doctorate candidate at the Singapore Institute of Technology and a Research Officer in Paediatric Neurology at KK Women's and Children's Hospital, Singapore. My doctoral thesis focuses on the cognitive rehabilitation of children with post-acquired brain injury (ABI) using neuro­feedback-based 3D games. I like building engineering solutions that leave the lab and make a difference in real life.
   interests:
     - Brain–Computer Interfaces
     - EEG / LFP Signal Processing
@@ -45,35 +37,22 @@ profile:
     - Deep learning for Biosignals
     - Clinical Neurotechnology
     - Neurorehabilitation
-
-  # Leave a link empty ("") to hide its button/icon.
   links:
     email: aswinsek007@gmail.com
     scholar: https://scholar.google.com/citations?user=4EihBncAAAAJ&hl=en
     linkedin: https://www.linkedin.com/in/aswinsekhar
-    github: ""
-    orcid: ""
-    researchgate: ""
-    cv: "CV_Aswin Sekhar C S.pdf"       # path to the PDF in this folder; leave "" to hide the CV buttons
-
-# Headline numbers in the hero. Use either  value:  (you type the number)
-# or  auto:  (counted for you) — auto options: publications, projects,
-# awards, software, talks, open_source
+    cv: CV_Aswin Sekhar C S.pdf
 stats:
   - label: Years in research
-    value: "5+"
+    value: 5+
   - label: Publications
-    value: "5"                          # set by hand (patent counted separately); use  auto: publications  to count publications.json instead
+    value: '5'
   - label: Granted patent
-    value: "1"
+    value: '1'
   - label: Research projects
     auto: projects
   - label: Awards & honours
     auto: awards
-
-# ---------------------------------------------------------------------
-#  CURRENT POSITIONS (shown at the top of "About")
-# ---------------------------------------------------------------------
 positions:
   - title: Industrial Doctorate Student
     org: Singapore Institute of Technology (SIT)
@@ -90,64 +69,52 @@ positions:
     people:
       - label: Supervisor
         name: Dr. Teo Jia Hui
-
-# ---------------------------------------------------------------------
-#  RESEARCH EXPERIENCE (timeline, newest first)
-# ---------------------------------------------------------------------
 experience:
   - lab: Digital Health Innovation Lab
     pi: Prof. Vinod A Prasad
     place: Singapore Institute of Technology, Singapore
     period: Jun 2024 – Present
-    logo:                                    # optional: one logo or a list, shown on the right
+    logo:
       - assets/img/labs/bmi-systems.webp
       - assets/img/labs/kkh.webp
       - assets/img/labs/singhealth.webp
   - lab: Biomedical Signal Processing Lab
     pi: Dr. Subha DP
     place: National Institute of Technology Calicut, India
+    period: Jan 2024 – Mar 2024
     logo:
       - assets/img/labs/nit-calicut.webp
-    period: Jan 2024 – Mar 2024
   - lab: Computational Neuroscience Lab
     pi: Dr. Chinnakkaruppan Adaikkan
     place: Centre for Brain Research, IISc, India
+    period: May 2023 – Aug 2023
     logo:
       - assets/img/labs/cbr.webp
       - assets/img/labs/iisc.webp
-    period: May 2023 – Aug 2023
   - lab: Biomedical Signal Processing Lab
     pi: Dr. Subha DP
     place: National Institute of Technology Calicut, India
+    period: Jan 2023 – Apr 2023
     logo:
       - assets/img/labs/nit-calicut.webp
-    period: Jan 2023 – Apr 2023
   - lab: Mechatronics Lab
     pi: Dr. Sudheer AP
     place: National Institute of Technology Calicut, India
+    period: Dec 2022 – Apr 2023
     logo:
       - assets/img/labs/nit-calicut.webp
-    period: Dec 2022 – Apr 2023
   - lab: Electronics & Communication Lab
     pi: Dr. Sudhish N George
     place: National Institute of Technology Calicut, India
+    period: Sep 2022 – Dec 2022
     logo:
       - assets/img/labs/nit-calicut.webp
-    period: Sep 2022 – Dec 2022
   - lab: Embedded Systems Lab
     pi: Dr. Raghu C V
     place: National Institute of Technology Calicut, India
+    period: May 2022 – Aug 2022
     logo:
       - assets/img/labs/nit-calicut.webp
-    period: May 2022 – Aug 2022
-
-# ---------------------------------------------------------------------
-#  RESEARCH PROJECTS
-#   id:        short unique name, no spaces (used in shareable links)
-#   category:  used for the filter buttons — reuse the same words to group
-#   featured:  true puts the project first with a larger card
-#   image:     path to an image inside assets/img/
-# ---------------------------------------------------------------------
 projects:
   - id: schizophrenia-depression
     title: EEG-Based Diagnosis of Schizophrenia & Depression
@@ -158,16 +125,17 @@ projects:
     pi: Dr. Subha DP
     institute: NIT Calicut & Govt. Medical College, Kozhikode
     period: May 2023 – Apr 2024
-    summary: >-
-      Non-invasive detection and classification of Schizophrenia and Major
-      Depressive Disorder from EEG, packaged as a diagnostic tool for clinicians.
+    summary: Non-invasive detection and classification of Schizophrenia and Major Depressive Disorder from EEG, packaged as a diagnostic tool for clinicians.
     highlights:
       - Built a precise, user-friendly diagnostic tool to aid neurologists and psychiatrists in the early detection of these conditions.
       - Guided by Dr. Subha DP, Biomedical Signal Processing Laboratory, Department of Electrical & Electronics Engineering, NIT Calicut.
       - In collaboration with the Psychiatry Department, Government Medical College, Kozhikode.
       - Published at IEEE INDISCON 2023 and granted Indian Patent No. 571,912.
-    tags: [Deep learning, EEG, LSTM, Clinical Psychiatry]
-
+    tags:
+      - Deep learning
+      - EEG
+      - LSTM
+      - Clinical Psychiatry
   - id: alzheimers
     title: Alzheimer's Brain Dynamics
     subtitle: Complex network analysis · DST-SERB research internship
@@ -177,35 +145,36 @@ projects:
     pi: Dr. Subha DP
     institute: NIT Calicut & SERB
     period: Jan – Mar 2024
-    summary: >-
-      How brain dynamics change as Alzheimer's disease progresses from Mild
-      Cognitive Impairment, at rest and during cognitive tasks, using complex
-      network analysis.
+    summary: How brain dynamics change as Alzheimer's disease progresses from Mild Cognitive Impairment, at rest and during cognitive tasks, using complex network analysis.
     highlights:
       - Research internship under the Scientific Social Responsibility policy of a DST-SERB CRG research project.
       - Built an EEG preprocessing pipeline comparing artifact-removal methods — TARA, ICA, wavelet denoising and simultaneous LPF/TVD.
       - Benchmarked each method on SNR and RMSE to select the best pipeline for the data.
-    tags: [Python, MATLAB, Network Science, Signal Processing]
-
+    tags:
+      - Python
+      - MATLAB
+      - Network Science
+      - Signal Processing
   - id: neuro-software
     title: Neural Signal Analysis Software
     subtitle: LFP / EEG analysis & non-invasive brain stimulation
     category: Neuroscience
+    featured: false
     image: assets/img/software.webp
     pi: Dr. Chinnakkaruppan Adaikkan
     institute: Centre for Brain Research, IISc
     period: May – Aug 2023
-    summary: >-
-      Two complementary projects in neural signal processing: understanding the
-      mechanism of non-invasive brain stimulation, and building an analysis tool
-      for neuroscientists.
+    summary: 'Two complementary projects in neural signal processing: understanding the mechanism of non-invasive brain stimulation, and building an analysis tool for neuroscientists.'
     highlights:
       - Analysed intracranial EEG / local field potentials and extracellular spike data to study the neural mechanism of non-invasive brain stimulation.
       - Developed "Feature Analyzer", a software application that automates temporal, spectral and spectro-temporal feature extraction from EEG and LFP.
       - The work contributed to a publication in Alzheimer's Research & Therapy.
       - Won First Prize for Best Research Poster at the CBR Poster Symposium 2023, IISc.
-    tags: [Python, GUI, Spike Sorting, Statistics]
-
+    tags:
+      - Python
+      - GUI
+      - Spike Sorting
+      - Statistics
   - id: prosthetics
     title: Mind-Controlled Prosthetics
     subtitle: Motor-imagery brain–computer interface
@@ -215,144 +184,127 @@ projects:
     pi: Dr. Sudheer AP & Asst. Prof. Meby Mathew
     institute: NIT Calicut
     period: Dec 2022 – Apr 2023
-    summary: >-
-      A deep-learning EEG motor-imagery decoder driving a prosthetic
-      wrist-hand in real time.
+    summary: A deep-learning EEG motor-imagery decoder driving a prosthetic wrist-hand in real time.
     highlights:
       - Built an LSTM model to predict and classify motor-imagery EEG signals.
       - Integrated the model into a hardware control loop using NodeMCU, servo motors and Arduino.
       - Contributed to a journal paper in Robotica (Cambridge University Press).
       - In collaboration with Asst. Prof. Meby Mathew, Amal Jyothi College of Engineering.
-    tags: [LSTM, Motor Imagery, Embedded Systems, Robotics]
-
+    tags:
+      - LSTM
+      - Motor Imagery
+      - Embedded Systems
+      - Robotics
   - id: ischemic-stroke
     title: Ischemic Stroke Classification
     subtitle: EMG analysis for closed-loop rehabilitation
     category: BCI & Neurotech
+    featured: false
     image: assets/img/eeg.webp
     pi: Dr. Sudheer AP & Shahid (PhD)
     institute: NIT Calicut & Govt. Medical College, Kozhikode
     period: Ongoing
-    summary: >-
-      Detecting and classifying ischemic stroke from EMG, with a closed-loop
-      feedback system to support recovery.
+    summary: Detecting and classifying ischemic stroke from EMG, with a closed-loop feedback system to support recovery.
     highlights:
       - Nonlinear features derived from EMG will drive a closed-loop system giving feedback to people recovering from stroke.
       - Guided by Dr. Sudheer AP and PhD scholar Shahid, Mechatronics Laboratory, NIT Calicut.
       - In collaboration with Government Medical College, Kozhikode (ethics clearance in progress).
-    tags: [EMG, Nonlinear Dynamics, Closed-Loop Systems, Rehabilitation]
-
+    tags:
+      - EMG
+      - Nonlinear Dynamics
+      - Closed-Loop Systems
+      - Rehabilitation
   - id: security
     title: Contactless Biometric Security
     subtitle: Face recognition on embedded hardware
     category: Robotics & Embedded
+    featured: false
     image: assets/img/nn.webp
     pi: Dr. Sudhish N George
     institute: NIT Calicut
     period: Sep – Dec 2022
-    summary: >-
-      A contactless face-recognition access system built during the COVID-19
-      pandemic.
+    summary: A contactless face-recognition access system built during the COVID-19 pandemic.
     highlights:
       - Face recognition with OpenCV and Histogram of Oriented Gradients, using 128 measurements per face.
       - 99.38% recognition accuracy from a single reference image per person.
       - Deployed on NodeMCU with a camera, solenoid door lock and speaker.
-    tags: [Computer Vision, OpenCV, IoT]
-
+    tags:
+      - Computer Vision
+      - OpenCV
+      - IoT
   - id: cardiac-iot
     title: Cardiac VO₂ Max Monitor
     subtitle: IoT medical instrumentation
     category: Robotics & Embedded
+    featured: false
     image: assets/img/eeg.webp
     pi: Dr. Raghu C V
     institute: NIT Calicut
     period: May – Aug 2022
-    summary: >-
-      A portable mask-based device estimating VO₂ max of cardiac patients for
-      remote post-surgical monitoring.
+    summary: A portable mask-based device estimating VO₂ max of cardiac patients for remote post-surgical monitoring.
     highlights:
       - Monitors post-angiogram patients via real-time VO₂ max, VCO₂ max and breathing flow rate.
       - Integrates oxygen, carbon-dioxide and flow-rate sensors, with Python-based processing.
       - IoT design lets doctors review the readings in real time.
-    tags: [IoT, Medical Sensors, Python]
-
+    tags:
+      - IoT
+      - Medical Sensors
+      - Python
   - id: swab-manipulator
     title: Swab-Collecting Manipulator
     subtitle: Robotics Interest Group, NIT Calicut
     category: Robotics & Embedded
+    featured: false
     image: assets/img/bci.webp
     pi: RIG Team
     institute: NIT Calicut
     period: 2020 – 2021
-    summary: >-
-      A robotic manipulator that collects nasal swabs, built in response to
-      COVID-19.
+    summary: A robotic manipulator that collects nasal swabs, built in response to COVID-19.
     highlights:
       - Detects the nose with OpenCV; flex sensors in the gripper give feedback for precise swab insertion.
       - Includes an integrated automated sanitising station.
-    tags: [Robotics, OpenCV, Control Systems]
-
+    tags:
+      - Robotics
+      - OpenCV
+      - Control Systems
   - id: riggu-robot
     title: RIGGU — Semi-Humanoid Assistant
     subtitle: Biomedical assistant robot
     category: Robotics & Embedded
+    featured: false
     image: assets/img/nn.webp
     pi: RIG Team
     institute: NIT Calicut
-    period: 2021
-    summary: >-
-      A semi-humanoid robot that assists medical staff and patients.
+    period: '2021'
+    summary: A semi-humanoid robot that assists medical staff and patients.
     highlights:
       - SLAM-based navigation on a differential-drive base.
       - Detects and recognises objects, faces and speech; tracks faces and follows voice commands.
       - Smartphone chatbot interface; runs on NVIDIA Jetson with Python.
-    tags: [NVIDIA Jetson, SLAM, HRI]
-
-# ---------------------------------------------------------------------
-#  PUBLICATIONS
-#   The list itself comes from publications.json, refreshed weekly from
-#   Google Scholar. Add anything Scholar is missing under  manual:  below.
-# ---------------------------------------------------------------------
+    tags:
+      - NVIDIA Jetson
+      - SLAM
+      - HRI
 publications:
   scholar_url: https://scholar.google.com/citations?user=4EihBncAAAAJ&hl=en
-  # Your name as it appears in author lists — these get highlighted in bold.
   highlight_names:
     - Aswin Sekhar C S
     - CS Aswin Sekhar
     - Aswin Sekhar
     - A Sekhar C S
     - A Sekhar
-  manual: []
-  # Example of a manual entry (remove the leading "# " to use it):
-  # manual:
-  #   - title: My new paper
-  #     authors: Aswin Sekhar C S, A Coauthor
-  #     venue: Journal of Neural Engineering
-  #     year: 2026
-  #     type: Journal Article          # Journal Article | Conference Paper | Patent | Preprint
-  #     link: https://doi.org/...
-
-# ---------------------------------------------------------------------
-#  SOFTWARE & OPEN SOURCE
-# ---------------------------------------------------------------------
 software:
   - name: BrainDetect
     kind: EEG diagnostic software
-    description: >-
-      Standalone application that automates EEG analysis to classify patients
-      as Schizophrenia, Major Depressive Disorder or healthy controls.
+    description: Standalone application that automates EEG analysis to classify patients as Schizophrenia, Major Depressive Disorder or healthy controls.
     org: NIT Calicut
     badge: Indian Patent No. 571,912
-    link: ""
   - name: Feature Analyzer
     kind: Time-series analysis software
-    description: >-
-      Automates temporal, spectral and spectro-temporal feature extraction from
-      EEG and LFP recordings for neuroscientists and neurologists.
+    description: Automates temporal, spectral and spectro-temporal feature extraction from EEG and LFP recordings for neuroscientists and neurologists.
     org: Centre for Brain Research, IISc
-    badge: Used in Alzheimer's Research & Therapy
-    link: ""
-
+    badge: Used in Alzheimer's Research & Therapy journal paper
+    link: https://link.springer.com/article/10.1186/s13195-024-01582-w
 open_source:
   - name: Jeffries–Matusita Distance
     description: Statistical distance measure for feature selection and classification.
@@ -369,11 +321,6 @@ open_source:
     platform: MATLAB Central
     year: 2023
     link: https://www.mathworks.com/matlabcentral/fileexchange/134032-normal-distribution-analyser
-
-# ---------------------------------------------------------------------
-#  HONOURS & AWARDS (newest first)
-#   metric: optional highlighted number, e.g. "20 of 4,650"
-# ---------------------------------------------------------------------
 awards:
   - title: Joint Direct Industrial Doctorate Offer in Brain–Computer Interfaces
     org: KK Women's and Children's Hospital & Singapore Institute of Technology, Singapore
@@ -391,7 +338,7 @@ awards:
     metric: 20 selected of 4,650
   - title: ABU Robocon 2023 — National Round
     org: Asia-Pacific Robot Contest, IIT Delhi
-    date: 2023
+    date: '2023'
     kind: Competition
     note: Electrical section lead for the NIT Calicut team, which outperformed IIT and NIT teams.
   - title: Central Sector Scholarship
@@ -405,10 +352,6 @@ awards:
     kind: Competition
     metric: Finalist among 133,113 participants
     note: Team "Time Benders" built an educational smartphone game on Indian history.
-
-# ---------------------------------------------------------------------
-#  TALKS & TEACHING (newest first)
-# ---------------------------------------------------------------------
 talks:
   - title: Invited talk — IEEE Signal Processing Society, Kerala Chapter
     venue: Federal Institute of Science and Technology
@@ -426,10 +369,6 @@ talks:
     venue: ORIGO'22 Workshop, NIT Calicut
     date: Jun 2022
     kind: Workshop Lecturer
-
-# ---------------------------------------------------------------------
-#  LEADERSHIP & SERVICE (newest first)
-# ---------------------------------------------------------------------
 leadership:
   - role: Program & Project Lead
     org: Robotics Interest Group (RIG), NIT Calicut
@@ -449,11 +388,6 @@ leadership:
   - role: National Service Scheme Volunteer
     org: St John's Model HSS, Kerala
     period: May 2018 – May 2020
-
-# ---------------------------------------------------------------------
-#  PHOTOS (shown under Teaching, Talks & Leadership; click to enlarge)
-#   image: file inside assets/img/gallery/   caption: short description
-# ---------------------------------------------------------------------
 gallery:
   - image: assets/img/gallery/patent-certificate.webp
     caption: Patent certificate — Indian Patent No. 571,912 for EEG-based diagnosis of mental health conditions (granted Oct 2025)
@@ -477,11 +411,7 @@ gallery:
     caption: With the robotics team
   - image: assets/img/gallery/team-lab.webp
     caption: With the team
-
-# ---------------------------------------------------------------------
-#  EDUCATION (newest first)
-# ---------------------------------------------------------------------
-education:                             # logo: optional; schools without one show their initials
+education:
   - degree: Industrial Doctorate — Brain–Computer Interfaces
     school: Singapore Institute of Technology
     place: Singapore
@@ -498,41 +428,49 @@ education:                             # logo: optional; schools without one sho
     school: St John's Model HSS
     place: Kerala, India
     period: 2018 – 2020
-    detail: "98.58%"
+    detail: 98.58%
     logo: assets/img/labs/st-johns.webp
   - degree: Secondary School (CBSE)
     school: Lourdes Mount Public School
     place: Kerala, India
-    period: 2018
+    period: '2018'
     detail: 95%
     logo: assets/img/labs/lourdes-mount.webp
-
-# ---------------------------------------------------------------------
-#  SKILLS (group name → list)
-# ---------------------------------------------------------------------
 skills:
   - group: Signal Processing & ML
-    items: [Python, MATLAB, Deep learning, Machine Learning, EEG / LFP / EMG analysis, OpenCV]
+    items:
+      - Python
+      - MATLAB
+      - Deep learning
+      - Machine Learning
+      - EEG / LFP / EMG analysis
+      - OpenCV
   - group: Programming & Systems
-    items: [C / C++, Arduino, NodeMCU, NVIDIA Jetson, IoT protocols]
+    items:
+      - C / C++
+      - Arduino
+      - NodeMCU
+      - NVIDIA Jetson
+      - IoT protocols
   - group: Neuro Tools
-    items: [SpikeSort 3D, NeuraView, "Artifact removal (ICA, TARA, wavelets)"]
+    items:
+      - SpikeSort 3D
+      - NeuraView
+      - Artifact removal (ICA, TARA, wavelets)
   - group: Design & Simulation
-    items: [SolidWorks, Fusion 360, LTspice, Multisim, Proteus, PCB design]
+    items:
+      - SolidWorks
+      - Fusion 360
+      - LTspice
+      - Multisim
+      - Proteus
+      - PCB design
   - group: Professional
-    items: [Research strategy, Technical lecturing, Project coordination, Team leadership]
-
-# ---------------------------------------------------------------------
-#  TESTIMONIALS (recommendations from LinkedIn), shown before Connect.
-#   Copy each recommendation's text from your LinkedIn profile
-#   (Profile → Recommendations → Received). The section stays hidden
-#   until at least one is added.
-#   quote: the recommendation text     name: who wrote it
-#   role: their title & organisation   relation: e.g. "Supervised Aswin at NIT Calicut"
-#   date: e.g. Mar 2024                photo: optional image path
-#   link: their LinkedIn profile URL (optional)
-#   Leave a blank line inside a quote to start a new paragraph.
-# ---------------------------------------------------------------------
+    items:
+      - Research strategy
+      - Technical lecturing
+      - Project coordination
+      - Team leadership
 testimonials:
   - quote: |-
       Aswin was awarded a 2023 CBRAIN internship. CBRAIN is a highly competitive national-level internship; he was one of 20 CBRAIN interns out of 4650 applicants. … He has an excellent understanding and coding skills in MATLAB and Python and also demonstrates quick learning skills across disciplines, as evident in his ability to understand concepts in neurophysiology.
@@ -544,7 +482,6 @@ testimonials:
     role: Assistant Professor, Centre for Brain Research, Indian Institute of Science
     relation: Internship supervisor · recommendation letter
     date: Aug 2023
-
   - quote: |-
       I had the pleasure of meeting Aswin at the CBRAIN internship program (CBR, IISc.). He and I shared common interests although our backgrounds were very different.
 
@@ -555,13 +492,10 @@ testimonials:
     role: Core Surgical Trainee
     relation: Worked with Aswin on different teams
     date: May 2024
-
-  - quote: |-
-      Enthusiastic, Passionate and Dedicated to his work. Very Punctual, disciplined with strong research aptitude. His way of research is really awesome as he automates everything and becomes the "Automation Guy" of our lab.
+  - quote: Enthusiastic, Passionate and Dedicated to his work. Very Punctual, disciplined with strong research aptitude. His way of research is really awesome as he automates everything and becomes the "Automation Guy" of our lab.
     name: Harsha Bhardwaj
     relation: Worked with Aswin on the same team
     date: Aug 2023
-
   - quote: |-
       Aswin is a highly driven and motivated person. Once he gets excited about an idea then he makes sure to implement the idea till the end and even improvise and come up with variations. He is a good student as well as a good teacher which is a lacking skill now-a-days. He grasps concepts quickly on a deep level. His diligent work ethic always made sure that he finished his tasks well before the deadlines, giving enough room for several modifications also. Aswin also holds a child-like curiosity to everything he deals which, enabling him to look at problems from angles that most people would not even think about. He is as good as an independent worker as a team worker, another skill which is not common recently.
 
@@ -570,14 +504,11 @@ testimonials:
     role: Cell culture specialist, ReWrite
     relation: Worked with Aswin on the same team
     date: Aug 2023
-
-  - quote: |-
-      Aswin is very enthusiatic and have the deep passion to drive and dig the Knowledge. He is a team player and a good leader to do project works.His skills in signal processing and deep learning is very much appreciated. His passion in doing and learning new things will certainly help him to achive grater things.
+  - quote: Aswin is very enthusiatic and have the deep passion to drive and dig the Knowledge. He is a team player and a good leader to do project works.His skills in signal processing and deep learning is very much appreciated. His passion in doing and learning new things will certainly help him to achive grater things.
     name: Dr. Meby Mathew
     role: Robotics
     relation: Worked with Aswin on the same team
     date: May 2024
-
   - quote: |-
       I met Aswin during my first year of B.Tech. He is someone who is always motivated and eager to learn. He loved taking on internships and projects, seeing them as exciting challenges rather than a burden. As a teammate, he was a highly professional individual with an exceptional sense of work ethics. I have worked with him in several projects during our B.Tech journey, and I can confidently say that if you work with him once, you would love working with him again. He maintains a very high standard in his work, and thus raises the bar for his teammates as well. I remember him always emphasizing on maintaining "engineering standards" in whatever we do, be it project report, PPTs and so on. :)
 
@@ -588,7 +519,6 @@ testimonials:
     role: Research Engineer in Quantum Obfuscation, Singapore Institute of Technology
     relation: Worked with Aswin on the same team
     date: May 2024
-
   - quote: |-
       Having closely observed Aswin's development as my junior in the Robotics Club at NIT Calicut, I can confidently attest to his exceptional talents and skills. He was a highly motivated and multi-talented individual with a very good leadership skill. His self-initiative in numerous projects led me to assign him different tasks, all of which he executed well. He demonstrates great enthusiasm for projects aimed at addressing real-world issues, and his enthusiasm for exploring technologies, particularly in areas such as Brain-Computer Interface (BCI), biomedical devices, and signal processing, is evident in his relentless pursuit of knowledge and understanding in these fields.
 
@@ -597,30 +527,18 @@ testimonials:
     role: Business Analyst, Landmark Group (Emax)
     relation: Worked with Aswin on the same team
     date: May 2024
-
-  - quote: |-
-      Ashwin is a great learner, He is always curious, and puts his full body and mind to learn and achieve the milestone, during the time when he was Program and Project lead, he has efficiently managed various Programs and worked on multiple cutting edge Projects. I can't wait to see where the future takes him.
+  - quote: Ashwin is a great learner, He is always curious, and puts his full body and mind to learn and achieve the milestone, during the time when he was Program and Project lead, he has efficiently managed various Programs and worked on multiple cutting edge Projects. I can't wait to see where the future takes him.
     name: Tarala Trilokesh
     role: Design Verification Engineer, SSIR
     relation: Aswin's mentor
     date: May 2024
-
-# ---------------------------------------------------------------------
-#  CONTACT
-# ---------------------------------------------------------------------
 contact:
   heading: Connect
   text: Open to research collaborations, clinical partnerships and speaking invitations.
-
-# ---------------------------------------------------------------------
-#  SITE SETTINGS
-# ---------------------------------------------------------------------
 site:
-  # Turn whole sections on/off (true/false) and change their order by
-  # moving lines up or down.
   sections:
     about: true
-    research: false                    # projects section hidden (project data kept below)
+    research: false
     publications: true
     software: true
     awards: true
@@ -629,4 +547,4 @@ site:
     skills: true
     testimonials: true
     contact: true
-  default_theme: auto                  # auto | light | dark
+  default_theme: auto
