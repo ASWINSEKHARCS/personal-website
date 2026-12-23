@@ -176,7 +176,7 @@ function renderHero(d) {
           <h1>${esc(p.name).replace(/ (?=\S{1,2}(\s|$))/g, '\u00a0')}</h1>
           <p class="hero-role">${esc(p.role)}</p>
           ${focus.length ? `<div class="hero-focus">
-            <div class="hf-label">Research focus</div>
+            <div class="hf-label">Currently exploring</div>
             <ul class="hf-roll">${focus.map((f, i) => `<li${i === 0 ? ' class="on"' : ''}>${esc(f)}</li>`).join('')}</ul>
           </div>` : ''}
           <div class="hero-actions">
