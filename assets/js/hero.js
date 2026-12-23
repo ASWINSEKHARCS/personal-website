@@ -38,6 +38,15 @@ const VIEWS = [
     { x: 900, y: 50, w: 1150, h: 480 },
     { x: 880, y: 75, w: 2250, h: 640 },
 ];
+// Phones are too narrow to show the whole pipeline legibly, so the camera tracks the story
+// instead: head → amplifier & raw EEG → features & decoder → output & neurofeedback app.
+const VIEWS_M = [
+    VIEWS[0],
+    VIEWS[1],
+    { x: 595, y: 40, w: 640, h: 520 },
+    { x: 1220, y: 40, w: 700, h: 520 },
+    { x: 1650, y: 110, w: 680, h: 560 },
+];
 // The pipeline (amplifier → app) is laid out in its own coordinates below and drawn scaled up by
 // PIPE.k so it sits at the same scale as the head, anchored at eye level just in front of the face.
 const PIPE = { k: 1.7, ox: 316, oy: -40, wx: 300, wy: 40 };
@@ -120,7 +129,8 @@ export function startBackdrop({ canvas, hero, anchors }) {
     function camera() {
         const i = Math.floor(clamp(stage, 0, 3.9999));
         const t = smooth(stage - i);
-        const a = VIEWS[i], b = VIEWS[i + 1];
+        const V = mobile ? VIEWS_M : VIEWS;
+        const a = V[i], b = V[i + 1];
         const v = { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) };
         // hero: the brain sits to the right of your portrait; afterwards the scene spans the page
         // hero: the brain fills the reserved .hero-visual box (right column on PC, above the name on phones)
