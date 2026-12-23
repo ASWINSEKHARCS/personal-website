@@ -2596,6 +2596,24 @@ a.ct-tile:hover .ct-go { color: var(--accent-ink); }
     }
 }
 
+/* phones: keep the full name on one line, scaled to the space available */
+@media (max-width: 560px) {
+    .profile-card {
+        grid-template-columns: 122px 1fr;
+    }
+
+    .profile-card figcaption {
+        padding: 18px 16px 18px 14px;
+        min-width: 0;
+    }
+
+    .profile-card h3 {
+        font-size: clamp(18px, 5.5vw, 24px);
+        white-space: nowrap;
+        letter-spacing: -.01em;
+    }
+}
+
 /* ---------- About: readable intro panel + research focus line ---------- */
 .about-intro {
     padding: clamp(20px, 2.4vw, 30px);
