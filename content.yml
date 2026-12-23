@@ -455,6 +455,8 @@ leadership:
 #   image: file inside assets/img/gallery/   caption: short description
 # ---------------------------------------------------------------------
 gallery:
+  - image: assets/img/gallery/patent-certificate.webp
+    caption: Patent certificate — Indian Patent No. 571,912 for EEG-based diagnosis of mental health conditions (granted Oct 2025)
   - image: assets/img/gallery/signify-poster.webp
     caption: Signify Pre-Event I — talk on brain–computer interfaces, IEEE SPS Kerala Chapter, FISAT
   - image: assets/img/gallery/talk-mic.webp
