@@ -529,17 +529,79 @@ skills:
 #   role: their title & organisation   relation: e.g. "Supervised Aswin at NIT Calicut"
 #   date: e.g. Mar 2024                photo: optional image path
 #   link: their LinkedIn profile URL (optional)
+#   Leave a blank line inside a quote to start a new paragraph.
 # ---------------------------------------------------------------------
-testimonials: []
-# Example (remove the leading "# " to use it):
-# testimonials:
-#   - quote: >-
-#       Aswin is one of the most driven researchers I have worked with...
-#     name: Dr. Jane Doe
-#     role: Associate Professor, Example University
-#     relation: Supervised Aswin
-#     date: Mar 2024
-#     link: https://www.linkedin.com/in/...
+testimonials:
+  - quote: |-
+      Aswin was awarded a 2023 CBRAIN internship. CBRAIN is a highly competitive national-level internship; he was one of 20 CBRAIN interns out of 4650 applicants. … He has an excellent understanding and coding skills in MATLAB and Python and also demonstrates quick learning skills across disciplines, as evident in his ability to understand concepts in neurophysiology.
+
+      He has exceeded my expectations for an intern and exhibited young leadership qualities. … His scientific enthusiasm, dedication, and outstanding presentation skills are recognized by the first prize for the best research poster at the CBR Poster Symposium, 2023, at IISc, surpassing interns from various labs.
+
+      I am confident he will continue to shine in his future academic and professional pursuits.
+    name: Dr. Chinnakkaruppan Adaikkan
+    role: Assistant Professor, Centre for Brain Research, Indian Institute of Science
+    relation: Internship supervisor · recommendation letter
+    date: Aug 2023
+
+  - quote: |-
+      I had the pleasure of meeting Aswin at the CBRAIN internship program (CBR, IISc.). He and I shared common interests although our backgrounds were very different.
+
+      From our time interning together, I learned a lot from him about BCIs. Not only is he a patient, capable teacher with tremendous clarity and a good grasp on his subject, but he is also a very reliable friend and team member.
+
+      I wish him all the best in his future endeavours and hope to keep in touch and collaborate!
+    name: Marian Shibani Bhaskar
+    role: Core Surgical Trainee
+    relation: Worked with Aswin on different teams
+    date: May 2024
+
+  - quote: |-
+      Enthusiastic, Passionate and Dedicated to his work. Very Punctual, disciplined with strong research aptitude. His way of research is really awesome as he automates everything and becomes the "Automation Guy" of our lab.
+    name: Harsha Bhardwaj
+    relation: Worked with Aswin on the same team
+    date: Aug 2023
+
+  - quote: |-
+      Aswin is a highly driven and motivated person. Once he gets excited about an idea then he makes sure to implement the idea till the end and even improvise and come up with variations. He is a good student as well as a good teacher which is a lacking skill now-a-days. He grasps concepts quickly on a deep level. His diligent work ethic always made sure that he finished his tasks well before the deadlines, giving enough room for several modifications also. Aswin also holds a child-like curiosity to everything he deals which, enabling him to look at problems from angles that most people would not even think about. He is as good as an independent worker as a team worker, another skill which is not common recently.
+
+      Overall, people like Aswin are very rare and it was a pleasure working with him.
+    name: Anuraag Chetty
+    role: Cell culture specialist, ReWrite
+    relation: Worked with Aswin on the same team
+    date: Aug 2023
+
+  - quote: |-
+      Aswin is very enthusiatic and have the deep passion to drive and dig the Knowledge. He is a team player and a good leader to do project works.His skills in signal processing and deep learning is very much appreciated. His passion in doing and learning new things will certainly help him to achive grater things.
+    name: Dr. Meby Mathew
+    role: Robotics
+    relation: Worked with Aswin on the same team
+    date: May 2024
+
+  - quote: |-
+      I met Aswin during my first year of B.Tech. He is someone who is always motivated and eager to learn. He loved taking on internships and projects, seeing them as exciting challenges rather than a burden. As a teammate, he was a highly professional individual with an exceptional sense of work ethics. I have worked with him in several projects during our B.Tech journey, and I can confidently say that if you work with him once, you would love working with him again. He maintains a very high standard in his work, and thus raises the bar for his teammates as well. I remember him always emphasizing on maintaining "engineering standards" in whatever we do, be it project report, PPTs and so on. :)
+
+      In addition to being an exceptional professional, he is a very reliable and trustworthy friend. He is someone who treats everyone with respect and wholeheartedly helps those who approach him with any doubts. Not to forget, he has a tag of being the "Chillest senior" among his juniors at Robotics Interest Group, a club he was member of during B.Tech.
+
+      Congrats my friend on whatever you have achieved so far, and all the best for whatever is left to achieve in the future!!!
+    name: Amal Raj
+    role: Research Engineer in Quantum Obfuscation, Singapore Institute of Technology
+    relation: Worked with Aswin on the same team
+    date: May 2024
+
+  - quote: |-
+      Having closely observed Aswin's development as my junior in the Robotics Club at NIT Calicut, I can confidently attest to his exceptional talents and skills. He was a highly motivated and multi-talented individual with a very good leadership skill. His self-initiative in numerous projects led me to assign him different tasks, all of which he executed well. He demonstrates great enthusiasm for projects aimed at addressing real-world issues, and his enthusiasm for exploring technologies, particularly in areas such as Brain-Computer Interface (BCI), biomedical devices, and signal processing, is evident in his relentless pursuit of knowledge and understanding in these fields.
+
+      It is with great pleasure that I recommend Aswin for any endeavor or project he chooses to undertake.
+    name: Amirul Haqe K T
+    role: Business Analyst, Landmark Group (Emax)
+    relation: Worked with Aswin on the same team
+    date: May 2024
+
+  - quote: |-
+      Ashwin is a great learner, He is always curious, and puts his full body and mind to learn and achieve the milestone, during the time when he was Program and Project lead, he has efficiently managed various Programs and worked on multiple cutting edge Projects. I can't wait to see where the future takes him.
+    name: Tarala Trilokesh
+    role: Design Verification Engineer, SSIR
+    relation: Aswin's mentor
+    date: May 2024
 
 # ---------------------------------------------------------------------
 #  CONTACT

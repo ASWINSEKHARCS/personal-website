@@ -677,7 +677,7 @@ function renderTestimonials(d, n, alt) {
           <span class="tm-mark" aria-hidden="true">“</span>
           ${t.map((x, i) => `
           <figure class="tm-slide${i === 0 ? ' on' : ''}" data-tm-slide="${i}"${i ? ' aria-hidden="true"' : ''}>
-            <blockquote class="tm-quote"><p>${md(x.quote)}</p></blockquote>
+            <blockquote class="tm-quote">${String(x.quote).trim().split(/\n\s*\n/).map(p => `<p>${md(p.trim())}</p>`).join("")}</blockquote>
             <button class="tm-more" type="button" data-tm-more hidden>Read more</button>
             <figcaption class="tm-who">
               ${avatar(x, 'tm-av')}

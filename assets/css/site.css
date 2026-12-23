@@ -3349,6 +3349,10 @@ main,
     margin: 0;
 }
 
+.tm-quote p + p {
+    margin-top: .7em;
+}
+
 .tm-quote.open {
     max-height: none;
     -webkit-mask-image: none;
@@ -3575,6 +3579,35 @@ main,
     .tm-av {
         width: 46px;
         height: 46px;
+    }
+
+    /* many recommenders: avatars become compact dots on phones */
+    .tm-people {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .tm-pick {
+        padding: 4px 0;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .tm-people .tm-av.sm {
+        width: 9px;
+        height: 9px;
+        font-size: 0;
+        border: 0;
+        transition: width .3s var(--ease);
+    }
+
+    .tm-people .tm-av.sm img {
+        display: none;
+    }
+
+    .tm-pick.on .tm-av.sm {
+        width: 24px;
+        border-radius: 5px;
     }
 }
 
