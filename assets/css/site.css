@@ -3263,3 +3263,329 @@ main,
 @media print {
     .gallery { display: none; }
 }
+
+/* ================================================================ */
+/*  Testimonials: spotlight carousel                                */
+/* ================================================================ */
+.btn-sm {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 14px;
+}
+
+.btn-li svg {
+    fill: #0a66c2;
+    stroke: none;
+}
+
+.tm {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(26px, 4.5vw, 56px) clamp(22px, 5vw, 64px) clamp(22px, 3.5vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+        radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 60%),
+        color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow);
+}
+
+.tm-stage {
+    display: grid;
+    position: relative;
+}
+
+.tm-mark {
+    position: absolute;
+    top: -.24em;
+    left: -.06em;
+    font: 400 clamp(120px, 14vw, 190px)/1 var(--serif);
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 30%, #67e8f9));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: .28;
+    pointer-events: none;
+    user-select: none;
+}
+
+.tm-slide {
+    grid-area: 1 / 1;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .6s var(--ease), transform .6s var(--ease);
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.tm-slide.on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    visibility: visible;
+}
+
+.tm-quote {
+    position: relative;
+    margin: 0;
+    padding-left: clamp(18px, 4vw, 54px);
+    font: 400 clamp(19px, 2.1vw, 25px)/1.55 var(--serif);
+    color: var(--ink);
+    max-height: calc(1.55em * 6);
+    overflow: hidden;
+    text-wrap: pretty;
+}
+
+.tm-quote.clamped:not(.open) {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 2.2em), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 2.2em), transparent);
+}
+
+.tm-quote p {
+    margin: 0;
+}
+
+.tm-quote.open {
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.tm-more {
+    align-self: flex-start;
+    margin: 10px 0 0 clamp(18px, 4vw, 54px);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 500 13px var(--mono);
+    letter-spacing: .02em;
+    color: var(--accent-ink);
+    cursor: pointer;
+}
+
+.tm-more:hover {
+    text-decoration: underline;
+}
+
+.tm-who {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 26px;
+    padding: 20px 0 0 clamp(18px, 4vw, 54px);
+    border-top: 1px solid var(--line);
+}
+
+.tm-av {
+    width: 54px;
+    height: 54px;
+    flex: none;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line-strong);
+}
+
+.tm-av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tm-av.mono {
+    background: linear-gradient(135deg, hsl(var(--h) 55% 45%), hsl(calc(var(--h) + 45) 60% 32%));
+    color: #fff;
+    font: 600 18px var(--sans, inherit);
+    letter-spacing: .02em;
+}
+
+.tm-av.sm {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.tm-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tm-meta strong {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tm-meta small {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.tm-rel {
+    margin-top: 3px;
+    font: 500 11.5px var(--mono);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+}
+
+.tm-in {
+    margin-left: auto;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    transition: transform .2s var(--ease), border-color .2s;
+}
+
+.tm-in:hover {
+    transform: translateY(-1px);
+    border-color: #0a66c2;
+}
+
+.tm-in svg {
+    width: 19px;
+    height: 19px;
+    fill: #0a66c2;
+}
+
+.tm-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+    padding-bottom: 14px;
+}
+
+.tm-arrow {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform .2s var(--ease), border-color .2s;
+}
+
+.tm-arrow:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.tm-arrow svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tm-arrow[data-tm-step="-1"] svg {
+    transform: rotate(180deg);
+}
+
+.tm-people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    flex: 1;
+}
+
+.tm-pick {
+    padding: 3px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    opacity: .5;
+    filter: grayscale(.6);
+    transition: opacity .25s, filter .25s, transform .25s var(--ease), box-shadow .25s;
+}
+
+.tm-pick:hover {
+    opacity: .85;
+    filter: none;
+}
+
+.tm-pick.on {
+    opacity: 1;
+    filter: none;
+    transform: scale(1.08);
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.tm-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.tm-progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+}
+
+@media (max-width: 640px) {
+    .tm-quote {
+        padding-left: 0;
+        max-height: calc(1.55em * 8);
+    }
+
+    .tm-more,
+    .tm-who {
+        margin-left: 0;
+        padding-left: 0;
+    }
+
+    .tm-mark {
+        top: -.3em;
+        font-size: 110px;
+        opacity: .22;
+    }
+
+    .tm-quote {
+        padding-top: 34px;
+    }
+
+    .tm-av {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+[data-theme="dark"] .btn-li svg,
+[data-theme="dark"] .tm-in svg {
+    fill: #70b5f9;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .btn-li svg,
+    :root:not([data-theme="light"]) .tm-in svg {
+        fill: #70b5f9;
+    }
+}

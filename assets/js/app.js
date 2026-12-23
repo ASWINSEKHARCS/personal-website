@@ -12,6 +12,7 @@ const SECTIONS = {
     talks: { label: 'Talks & Service', nav: 'Talks', render: renderTalks },
     education: { label: 'Education', render: renderEducation },
     skills: { label: 'Skills', render: renderSkills, hideInNav: true },
+    testimonials: { label: 'Testimonials', render: renderTestimonials },
     contact: { label: 'Contact', render: renderContact },
 };
 
@@ -73,6 +74,7 @@ async function boot() {
     });
     wireUp();
     rotateFocus();
+    testimonialsCarousel();
     devLiveReload();
 }
 
@@ -653,6 +655,53 @@ function renderSkills(d, n, alt) {
     `);
 }
 
+/* ================================================================ */
+/*  testimonials (LinkedIn recommendations)                         */
+/* ================================================================ */
+function initials(name) {
+    return String(name || '').replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i, '').split(/\s+/).filter(Boolean)
+        .slice(0, 2).map(w => w[0].toUpperCase()).join('');
+}
+function renderTestimonials(d, n, alt) {
+    const t = list(d.testimonials).filter(x => x && x.quote && x.name);
+    if (!t.length) return '';
+    const li = safeUrl(d.profile?.links?.linkedin);
+    const recs = li ? li.replace(/\/+$/, '') + '/details/recommendations/' : '';
+    const avatar = (x, cls) => x.photo
+        ? `<span class="${cls}"><img src="${esc(x.photo)}" alt="" loading="lazy"></span>`
+        : `<span class="${cls} mono" style="--h:${[...x.name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360}">${esc(initials(x.name))}</span>`;
+    return section('testimonials', alt, `
+      ${head(n, '', 'Testimonials', '', recs ? `<a class="btn btn-sm btn-li" href="${esc(recs)}" target="_blank" rel="noopener">${I.linkedin} All recommendations on LinkedIn</a>` : '')}
+      <div class="tm reveal" data-tm>
+        <div class="tm-stage">
+          <span class="tm-mark" aria-hidden="true">“</span>
+          ${t.map((x, i) => `
+          <figure class="tm-slide${i === 0 ? ' on' : ''}" data-tm-slide="${i}"${i ? ' aria-hidden="true"' : ''}>
+            <blockquote class="tm-quote"><p>${md(x.quote)}</p></blockquote>
+            <button class="tm-more" type="button" data-tm-more hidden>Read more</button>
+            <figcaption class="tm-who">
+              ${avatar(x, 'tm-av')}
+              <span class="tm-meta">
+                <strong>${esc(x.name)}</strong>
+                ${x.role ? `<small>${esc(x.role)}</small>` : ''}
+                ${x.relation || x.date ? `<span class="tm-rel">${esc([x.relation, x.date].filter(Boolean).join(' · '))}</span>` : ''}
+              </span>
+              ${x.link ? `<a class="tm-in" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener" aria-label="${esc(x.name)} on LinkedIn">${I.linkedin}</a>` : ''}
+            </figcaption>
+          </figure>`).join('')}
+        </div>
+        ${t.length > 1 ? `
+        <div class="tm-nav">
+          <button class="tm-arrow" type="button" data-tm-step="-1" aria-label="Previous testimonial">${I.arrow}</button>
+          <div class="tm-people" role="tablist" aria-label="Choose a testimonial">
+            ${t.map((x, i) => `<button type="button" role="tab" class="tm-pick${i === 0 ? ' on' : ''}" data-tm-go="${i}" aria-selected="${i === 0}" aria-label="${esc(x.name)}" title="${esc(x.name)}">${avatar(x, 'tm-av sm')}</button>`).join('')}
+          </div>
+          <button class="tm-arrow" type="button" data-tm-step="1" aria-label="Next testimonial">${I.arrow}</button>
+          <span class="tm-progress" aria-hidden="true"><span></span></span>
+        </div>` : ''}
+      </div>`);
+}
+
 function renderContact(d, n, alt) {
     const c = d.contact || {}, p = d.profile || {}, L = p.links || {};
     const orgs = list(d.positions).map(x => String(x.org || '').replace(/\s*\([^)]*\)\s*$/, '')).filter(Boolean);
@@ -700,6 +749,67 @@ function renderContact(d, n, alt) {
 /* ================================================================ */
 /*  interactivity                                                   */
 /* ================================================================ */
+// Spotlight carousel: auto-advances, pauses on hover/focus or while reading, honours reduced motion.
+function testimonialsCarousel() {
+    const root = document.querySelector('[data-tm]');
+    if (!root) return;
+    const slides = [...root.querySelectorAll('[data-tm-slide]')];
+    const picks = [...root.querySelectorAll('[data-tm-go]')];
+    const bar = root.querySelector('.tm-progress span');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DWELL = 9000;
+    let cur = 0, timer = 0, paused = false;
+    // long quotes collapse to a few lines with a "Read more" toggle
+    slides.forEach(sl => {
+        const q = sl.querySelector('.tm-quote'), more = sl.querySelector('[data-tm-more]');
+        if (q.scrollHeight > q.clientHeight + 4) { more.hidden = false; q.classList.add('clamped'); }
+        more.onclick = () => {
+            const open = q.classList.toggle('open');
+            more.textContent = open ? 'Show less' : 'Read more';
+            paused = open; restart();
+        };
+    });
+    function show(i) {
+        cur = (i + slides.length) % slides.length;
+        slides.forEach((sl, k) => {
+            sl.classList.toggle('on', k === cur);
+            sl.setAttribute('aria-hidden', k === cur ? 'false' : 'true');
+            if (k !== cur) {
+                const q = sl.querySelector('.tm-quote'), more = sl.querySelector('[data-tm-more]');
+                q.classList.remove('open'); more.textContent = 'Read more';
+            }
+        });
+        picks.forEach((b, k) => { b.classList.toggle('on', k === cur); b.setAttribute('aria-selected', k === cur); });
+        paused = false; restart();
+    }
+    function restart() {
+        clearTimeout(timer);
+        if (bar) { bar.style.transition = 'none'; bar.style.width = '0'; }
+        if (reduced || paused || slides.length < 2) return;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (bar) { bar.style.transition = `width ${DWELL}ms linear`; bar.style.width = '100%'; }
+        }));
+        timer = setTimeout(() => show(cur + 1), DWELL);
+    }
+    root.addEventListener('click', e => {
+        const go = e.target.closest('[data-tm-go]'), step = e.target.closest('[data-tm-step]');
+        if (go) show(+go.dataset.tmGo);
+        if (step) show(cur + +step.dataset.tmStep);
+    });
+    root.addEventListener('mouseenter', () => { paused = true; restart(); });
+    root.addEventListener('mouseleave', () => { if (!root.querySelector('.tm-quote.open')) { paused = false; restart(); } });
+    root.addEventListener('focusin', () => { paused = true; restart(); });
+    // swipe on touch screens
+    let x0 = null;
+    root.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+    });
+    restart();
+}
+
 function buildNav(keys) {
     const ul = document.getElementById('nav-links');
     ul.innerHTML = keys.filter(k => !SECTIONS[k].hideInNav && document.getElementById(k))

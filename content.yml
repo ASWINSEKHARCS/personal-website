@@ -521,6 +521,27 @@ skills:
     items: [Research strategy, Technical lecturing, Project coordination, Team leadership]
 
 # ---------------------------------------------------------------------
+#  TESTIMONIALS (recommendations from LinkedIn), shown before Connect.
+#   Copy each recommendation's text from your LinkedIn profile
+#   (Profile → Recommendations → Received). The section stays hidden
+#   until at least one is added.
+#   quote: the recommendation text     name: who wrote it
+#   role: their title & organisation   relation: e.g. "Supervised Aswin at NIT Calicut"
+#   date: e.g. Mar 2024                photo: optional image path
+#   link: their LinkedIn profile URL (optional)
+# ---------------------------------------------------------------------
+testimonials: []
+# Example (remove the leading "# " to use it):
+# testimonials:
+#   - quote: >-
+#       Aswin is one of the most driven researchers I have worked with...
+#     name: Dr. Jane Doe
+#     role: Associate Professor, Example University
+#     relation: Supervised Aswin
+#     date: Mar 2024
+#     link: https://www.linkedin.com/in/...
+
+# ---------------------------------------------------------------------
 #  CONTACT
 # ---------------------------------------------------------------------
 contact:
@@ -542,5 +563,6 @@ site:
     talks: true
     education: true
     skills: true
+    testimonials: true
     contact: true
   default_theme: auto                  # auto | light | dark

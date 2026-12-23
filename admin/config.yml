@@ -279,6 +279,23 @@ collections:
                 widget: list
                 field: { label: Item, name: item, widget: string }
 
+          # -------------------------------------------------------- testimonials
+          - label: Testimonials (LinkedIn recommendations)
+            name: testimonials
+            widget: list
+            collapsed: true
+            required: false
+            hint: "Copy each recommendation from LinkedIn (Profile → Recommendations → Received). Hidden while empty."
+            summary: "{{name}} · {{relation}}"
+            fields:
+              - { label: Recommendation text, name: quote, widget: text }
+              - { label: Name, name: name, widget: string }
+              - { label: Their title & organisation, name: role, widget: string, required: false }
+              - { label: Relationship, name: relation, widget: string, required: false, hint: "e.g. Supervised Aswin at NIT Calicut" }
+              - { label: Date, name: date, widget: string, required: false, hint: "e.g. Mar 2024" }
+              - { label: Photo, name: photo, widget: image, required: false, media_folder: /assets/img/people, public_folder: assets/img/people }
+              - { label: Their LinkedIn URL, name: link, widget: string, required: false }
+
           # ------------------------------------------------------------- contact
           - label: Connect section
             name: contact
@@ -306,5 +323,6 @@ collections:
                   - { label: Talks, name: talks, widget: boolean }
                   - { label: Education, name: education, widget: boolean }
                   - { label: Skills, name: skills, widget: boolean }
+                  - { label: Testimonials, name: testimonials, widget: boolean }
                   - { label: Contact, name: contact, widget: boolean }
               - { label: Default theme, name: default_theme, widget: select, options: [auto, light, dark] }
