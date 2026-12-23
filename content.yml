@@ -299,7 +299,7 @@ software:
     kind: EEG diagnostic software
     description: Standalone application that automates EEG analysis to classify patients as Schizophrenia, Major Depressive Disorder or healthy controls.
     org: NIT Calicut
-    badge: Indian Patent No. 571,912
+    badge: Indian Patent No. 571912
   - name: Feature Analyzer
     kind: Time-series analysis software
     description: Automates temporal, spectral and spectro-temporal feature extraction from EEG and LFP recordings for neuroscientists and neurologists.
